@@ -1,0 +1,14 @@
+2026-12-19T11:30:26.036Z exit 0
+I have fixed the SonarQube issue (githubactions:S8482) in `.github/workflows/night-shift.yml` by avoiding direct piping of the downloaded artifact into the shell (`curl ... | sh`), replacing it with downloading to a file first as recommended.
+
+tirion: session sess_3e5cc4255e9921f4
+tool: read_slice, .github/workflows/night-shift.yml
+tool: read_slice, .github/workflows/night-shift.yml
+tool: apply_patch, .github/workflows/night-shift.yml
+tool: read_slice, .github/workflows/night-shift.yml
+tool: grep, curl
+tool: read_slice, .github/workflows/night-shift.yml
+tool: apply_patch, .github/workflows/night-shift.yml
+tool: shell, git diff
+tirion: completed in 8s, 8 tool calls, 1 file, gemini-3.5-flash-lite, 113,314 input and 698 output tokens, $0.01, session sess_3e5cc4255e9921f4
+
