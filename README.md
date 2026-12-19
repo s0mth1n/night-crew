@@ -62,7 +62,23 @@ Checkpoints live in `.nightshift/checkpoint-<phase>.json`, written to a temp fil
 
 ## Built with Tirion
 
-Every change the crew proposes is written by `tirion --prompt ... --mode build --access workspace` running inside the issue's worktree. The log line for each fix names the rule, the file, the attempt number and the Tirion session (`runs/tirion-<issue>.log`). The pull request the crew opened for a real SonarQube issue is #2, decided by the gate on that pull request; #1 was a hand-made dry run from before the project was connected and its gate was never read.
+Every change the crew proposes is written by Tirion running inside the issue's worktree:
+
+```
+tirion --prompt "<issue>" --mode build --access workspace \
+  --prompt-permission-mode fail-on-ask \
+  --build-provider-profile google --build-base-model gemini-3.5-flash-lite \
+  --max-output-tokens 8192 --session-id <night-crew-DATE-ISSUE> --resume-existing \
+  --result-file runs/tirion-<issue>.json
+```
+
+- `fail-on-ask` means a request that needs a person ends the call instead of hanging; the crew records that issue as held and does not retry it.
+- The route is fixed, so automatic model routing is off and the cost of a night is predictable.
+- `TIRION_SESSION_COST_CAP_USD` is set to 2 dollars per session as a backstop.
+- The result file is read instead of guessing from the exit code: `outcome.status`, `exit_classification` (`success`, `incomplete`, `failure`, `permission_fail`, `budget_cap`, `connection_lost`, `cancelled`) and `incomplete.had_tool_successes`. A lost connection is safe to rerun; a budget cap is not retried.
+- A session belongs to a workspace and each issue has its own worktree, so the night keeps one session per issue, recorded in `.nightshift/tirion-sessions.json` and exported to `docs/tirion/<issue>/` when the shift ends.
+
+The log line for each fix names the rule, the file, the attempt number, the session and the classification; the full transcript of each call is in `runs/tirion-<issue>.log`. The pull request the crew opened for a real SonarQube issue is #2, decided by the gate on that pull request; #1 was a hand-made dry run from before the project was connected and its gate was never read.
 
 ## SonarQube
 
@@ -88,7 +104,7 @@ Window of the run for this submission: filled in from the workflow's own timesta
 
 - Tirion (Sonar) wrote every code change the crew proposes.
 - Omega (Future AGI) runs the agents, the workflow, the checkpoints and the resume.
-- Gemini 3.5 Flash-Lite, free tier, through a small shim in `src/shim.mjs`, because Omega 1.5.0 sends `prompt_cache_key` and Gemini's OpenAI-compatible endpoint rejects unknown fields.
+- Gemini 3.5 Flash-Lite, free tier, through a small shim in `src/shim.mjs`. This is a known Omega bug, not a design choice: 1.5.0 sends `prompt_cache_key` on chat-completions requests and Gemini's OpenAI-compatible endpoint rejects unknown fields with a 400. The fix merged upstream after the 1.5.0 tag, so a 1.5.0 install still needs the shim.
 - Claude Code wrote the first version of this repository's scaffolding, before the crew was switched on.
 
 ## What it does not do

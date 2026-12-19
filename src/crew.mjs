@@ -87,12 +87,17 @@ export function reportWorkflow(model) {
 // refuses to re-run one that was started and never finished, so a kill inside a
 // single node does not repeat its side effects.
 export function createRunner(model = createModel(), checkpoint = null, journalId = null) {
+  // One run id per night: the journal keys results by tool and arguments inside a
+  // run, so two nights sharing one would read each other's answers.
+  const night = `night-${new Date().toISOString().slice(0, 10)}`;
   const tools = new ToolRegistry();
   for (const definition of createTools()) tools.register(definition);
   const runtime = new OmegaRuntime({ tools, providers: new ProviderRegistry().register(model) });
   const journal = {
+    // The SQLite store needs a driver this project does not ship, so the file store
+    // carries the journal; it is single-host, which a checkout per job is.
     store: new FileOmegaDurableTaskJournalStore(join(ensureState(), "tool-journal.json")),
-    runId: journalId ?? checkpoint?.name ?? "night-crew",
+    runId: `${night}-${journalId ?? checkpoint?.name ?? "crew"}` ,
   };
   return new AgentWorkflowRunner({
     runtime,

@@ -36,6 +36,19 @@ const issuePrompt = (issue) => [
   `When you are done, stop.`,
 ].join("\n");
 
+// A Tirion session belongs to a workspace, and each issue has its own worktree, so
+// the night keeps one session per issue and exports them together at the end.
+export function tirionSession(issueKey) {
+  const file = join(ensureState(), "tirion-sessions.json");
+  const saved = readJson(file, {});
+  const id = saved[issueKey] ?? `night-crew-${new Date().toISOString().slice(0, 10)}-${issueKey}`;
+  if (!saved[issueKey]) {
+    saved[issueKey] = id;
+    writeJson(file, saved);
+  }
+  return id;
+}
+
 function runTirion(issue, cwd) {
   const promptLog = join(runsDir, `tirion-${issue.key}.log`);
   mkdirSync(runsDir, { recursive: true });
@@ -47,24 +60,45 @@ function runTirion(issue, cwd) {
     }
     return { ok: true, stub: true };
   }
+  // Headless controls, spelled out: no automatic routing, no waiting for a person,
+  // one session for the whole night, a cost cap, and a result file instead of a
+  // guess from the exit code.
+  const sessionId = tirionSession(issue.key);
+  const resultFile = join(runsDir, `tirion-${issue.key}.json`);
   const res = spawnSync(
     cfg.tirionBin,
     [
       "--prompt", issuePrompt(issue),
       "--mode", "build",
       "--access", "workspace",
+      "--prompt-permission-mode", "fail-on-ask",
       "--build-provider-profile", cfg.tirionProvider,
       "--build-base-model", cfg.tirionModel,
+      "--max-output-tokens", "8192",
+      "--session-id", sessionId,
+      "--resume-existing",
+      "--result-file", resultFile,
     ],
-    { cwd, encoding: "utf8", timeout: 8 * 60 * 1000, killSignal: "SIGKILL" },
+    {
+      cwd,
+      encoding: "utf8",
+      timeout: 8 * 60 * 1000,
+      killSignal: "SIGKILL",
+      env: { ...process.env, TIRION_SESSION_COST_CAP_USD: process.env.TIRION_SESSION_COST_CAP_USD ?? "2" },
+    },
   );
+  const outcome = readJson(resultFile, null);
+  if (outcome) {
+    log(`fix ${issue.key}: tirion ${outcome.outcome?.status ?? "?"}/${outcome.exit_classification ?? "?"}${outcome.incomplete?.had_tool_successes ? " (had tool successes)" : ""}`);
+  }
   appendFileSync(promptLog, `${new Date().toISOString()} exit ${res.status}\n${res.stdout ?? ""}\n${res.stderr ?? ""}\n`);
-  return { ok: res.status === 0, status: res.status };
+  return { ok: res.status === 0, status: res.status, classification: outcome?.exit_classification ?? null };
 }
 
 export function createTools() {
   const collect = tool({
     name: "collect_issues",
+    readOnly: true,
     description: "Read the open SonarQube issues for the project.",
     inputSchema: { repo: "string" },
     execute: async () => {
@@ -109,6 +143,7 @@ export function createTools() {
   // new call on a clean tree instead of refusing to repeat the interrupted one.
   const fix = tool({
     name: "fix_issue",
+    idempotent: true,
     description: "Give one issue to Tirion in its own git worktree and commit what it changed.",
     inputSchema: { key: "string", attempt: "number" },
     execute: (args) => {

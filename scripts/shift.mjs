@@ -3,7 +3,7 @@
 // or a restart after a crash still gives one run per interval, not two.
 import { spawnSync } from "node:child_process";
 import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { ensureState, log } from "../src/log.mjs";
 
@@ -50,5 +50,17 @@ while (now() < new Date(schedule.windowEnd).getTime()) {
     }
   }
   await new Promise((r) => setTimeout(r, 60_000));
+}
+// The evidence goes with the night: every Tirion session of the night, exported.
+try {
+  const sessions = JSON.parse(readFileSync(join(ensureState(), "tirion-sessions.json"), "utf8"));
+  mkdirSync(join(process.cwd(), "docs", "tirion"), { recursive: true });
+  for (const [key, id] of Object.entries(sessions)) {
+    const out = join(process.cwd(), "docs", "tirion", key);
+    const res = spawnSync(process.env.TIRION_BIN ?? "tirion", ["sessions", "export", id, "--html", "--output", out], { encoding: "utf8" });
+    log(`shift: exported tirion session ${id} for ${key}: exit ${res.status}`);
+  }
+} catch (err) {
+  log(`shift: no tirion sessions to export (${String(err?.message ?? err).slice(0, 80)})`);
 }
 log(`shift end: ${new Date().toISOString()}, ${runs} runs in this window`);
