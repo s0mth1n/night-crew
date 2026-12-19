@@ -20,8 +20,10 @@ jobs:
           node-version: "22.18"
       - name: Install
         run: |
+          curl -fsSL https://raw.githubusercontent.com/tirioncode/tirion/main/install.sh -o install.sh
+          sh install.sh --no-app --no-shell-update
+          rm install.sh
           npm install
-          curl -fsSL https://raw.githubusercontent.com/tirioncode/tirion/main/install.sh | sh -s -- --no-app --no-shell-update
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
       - name: Sign Tirion in
         env:
@@ -64,8 +66,10 @@ jobs:
           node-version: "22.18"
       - name: Install
         run: |
+          curl -fsSL https://raw.githubusercontent.com/tirioncode/tirion/main/install.sh -o install.sh
+          sh install.sh --no-app --no-shell-update
+          rm install.sh
           npm install
-          curl -fsSL https://raw.githubusercontent.com/tirioncode/tirion/main/install.sh | sh -s -- --no-app --no-shell-update
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
       - name: Sign Tirion in
         env:
