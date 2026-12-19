@@ -46,5 +46,19 @@
   "AaKMZBXsS6vKHFKCUhND": {
     "pr": null,
     "reason": "rule javascript:S4036 is not on the crew's allowlist"
+  },
+  "AaKMZBZaS6vKHFKCUhNI": {
+    "branch": "night/aakmzbzas6vkhfkcuhni",
+    "pushed": true,
+    "pr": null,
+    "gate": "NONE",
+    "reason": "gate NONE"
+  },
+  "AaKMZBZaS6vKHFKCUhNM": {
+    "branch": "night/aakmzbzas6vkhfkcuhnm",
+    "pushed": true,
+    "pr": null,
+    "gate": "NONE",
+    "reason": "gate NONE"
   }
 }
