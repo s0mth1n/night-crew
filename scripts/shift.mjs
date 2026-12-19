@@ -25,7 +25,14 @@ writeSchedule(schedule);
 log(`shift start: ${startedAt.toISOString()}, window ends ${schedule.windowEnd}, run every ${intervalMinutes} min`);
 
 let runs = 0;
+// A stop file in the repository is how a night is called off: the next cycle sees
+// it after its pull and exits, instead of five crews running at once.
+const stopFile = join(process.cwd(), ".nightshift", "STOP");
 while (now() < new Date(schedule.windowEnd).getTime()) {
+  if (existsSync(stopFile)) {
+    log("shift: stop file found, ending this shift");
+    break;
+  }
   const due = !schedule.lastRunAt || now() - new Date(schedule.lastRunAt).getTime() >= intervalMinutes * 60_000;
   if (due) {
     const ranAt = new Date().toISOString();
