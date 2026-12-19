@@ -8,7 +8,8 @@
   "scripts": {
     "crew": "node scripts/night.mjs",
     "demo:crash": "node scripts/demo-crash.mjs",
-    "shim": "node src/shim.mjs"
+    "shim": "node src/shim.mjs",
+    "test": "node --test tests/*.test.mjs"
   },
   "dependencies": {
     "@future-agi/omega-core": "^1.5.0"
