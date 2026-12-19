@@ -7,6 +7,8 @@ const headers = () => (cfg.sonarToken
   : {});
 
 export async function fetchIssues({ pageSize = 50 } = {}) {
+  // No project configured means no SonarQube to ask; the caller falls back to fixtures.
+  if (!cfg.sonarProject) return null;
 
   const url = new URL("/api/issues/search", cfg.sonarHost);
   url.searchParams.set("componentKeys", cfg.sonarProject);

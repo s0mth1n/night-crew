@@ -1,10 +1,12 @@
+import { join } from "node:path";
 import {
-  AgentWorkflowRunner, OmegaRuntime, ProviderRegistry, ToolRegistry,
+  AgentWorkflowRunner, FileOmegaDurableTaskJournalStore, OmegaRuntime, ProviderRegistry, ToolRegistry,
   agentStep, defineWorkflow, inputStep, outputStep, toolStep,
 } from "@future-agi/omega-core";
 import { createModel } from "./model.mjs";
 import { createTools } from "./tools.mjs";
 import { checkpointStore } from "./state.mjs";
+import { ensureState } from "./log.mjs";
 
 const triageSpec = (model) => ({
   id: "triage",
@@ -78,13 +80,22 @@ export function reportWorkflow(model) {
   }).workflow;
 }
 
+// Two layers of durability. The checkpoint stops a finished node from running
+// again; the tool journal answers a succeeded tool call from its record and
+// refuses to re-run one that was started and never finished, so a kill inside a
+// single node does not repeat its side effects.
 export function createRunner(model = createModel(), checkpoint = null) {
   const tools = new ToolRegistry();
   for (const definition of createTools()) tools.register(definition);
   const runtime = new OmegaRuntime({ tools, providers: new ProviderRegistry().register(model) });
+  const journal = {
+    store: new FileOmegaDurableTaskJournalStore(join(ensureState(), "tool-journal.json")),
+    runId: checkpoint?.name ?? "night-crew",
+  };
   return new AgentWorkflowRunner({
     runtime,
     agents: [triageSpec(model), reporterSpec(model)],
+    journal,
     ...(checkpoint ? { onEvent: (event) => checkpoint.save(event) } : {}),
   });
 }
