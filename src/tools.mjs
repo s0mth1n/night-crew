@@ -151,9 +151,15 @@ export function createTools() {
     description: "Push the branch so SonarQube can analyse it before the gate is read.",
     inputSchema: { key: "string", branch: "string" },
     execute: ({ key, branch }) => {
-      const pushed = pushBranch(branch, paths.work(key));
-      log(`push ${key}: ${pushed ? "branch " + branch + " is on the remote" : "no token, kept local"}`);
-      return { key, branch, pushed };
+      try {
+        const pushed = pushBranch(branch, paths.work(key));
+        log(`push ${key}: ${pushed ? "branch " + branch + " is on the remote" : "no token, kept local"}`);
+        return { key, branch, pushed };
+      } catch (err) {
+        const detail = String(err?.stderr ?? err?.message ?? err).replace(/\s+/g, " ").slice(0, 300);
+        log(`push ${key}: failed, ${detail}`);
+        throw err;
+      }
     },
   });
 
