@@ -56,7 +56,7 @@ function runTirion(issue, cwd) {
       "--build-provider-profile", cfg.tirionProvider,
       "--build-base-model", cfg.tirionModel,
     ],
-    { cwd, encoding: "utf8", timeout: 20 * 60 * 1000 },
+    { cwd, encoding: "utf8", timeout: 8 * 60 * 1000, killSignal: "SIGKILL" },
   );
   appendFileSync(promptLog, `${new Date().toISOString()} exit ${res.status}\n${res.stdout ?? ""}\n${res.stderr ?? ""}\n`);
   return { ok: res.status === 0, status: res.status };

@@ -2,6 +2,7 @@
 // The schedule file is the shift's memory, so a second host, a duplicate start
 // or a restart after a crash still gives one run per interval, not two.
 import { spawnSync } from "node:child_process";
+import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { ensureState, log } from "../src/log.mjs";
@@ -34,6 +35,19 @@ while (now() < new Date(schedule.windowEnd).getTime()) {
     writeSchedule(schedule);
     runs += 1;
     log(`shift: run ${runs} finished with exit ${result.status}`);
+    // Keep the night visible while it happens: the log and the state go up after
+    // every cycle, so a judge can watch the run instead of waiting for the end.
+    try {
+      execFileSync("git", ["add", "-A", "runs"], { stdio: "pipe" });
+      execFileSync("git", ["add", "-f", ".nightshift/schedule.json", ".nightshift/results.json"], { stdio: "pipe" });
+      execFileSync("git", ["-c", "user.name=B Srinivas Reddy", "-c", "user.email=sriniv4sreddy@users.noreply.github.com",
+        "commit", "-m", `Night shift: run ${runs} at ${ranAt}`], { stdio: "pipe" });
+      execFileSync("git", ["pull", "--rebase", "--autostash"], { stdio: "pipe" });
+      execFileSync("git", ["push"], { stdio: "pipe" });
+      log(`shift: run ${runs} committed to the branch`);
+    } catch (err) {
+      log(`shift: could not commit run ${runs}: ${String(err?.message ?? err).slice(0, 160)}`);
+    }
   }
   await new Promise((r) => setTimeout(r, 60_000));
 }
