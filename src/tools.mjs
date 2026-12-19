@@ -6,6 +6,7 @@ import { cfg, fixtureMode } from "./config.mjs";
 import { ensureState, log, runsDir } from "./log.mjs";
 import { fetchIssues, gateStatus } from "./sonar.mjs";
 import { git, openPullRequest } from "./github.mjs";
+import { pickKeys } from "./queue.mjs";
 
 export const paths = {
   queue: () => join(ensureState(), "queue.json"),
@@ -75,8 +76,8 @@ export function createTools() {
     inputSchema: { keys: "string" },
     execute: ({ keys }) => {
       const all = readJson(join(process.cwd(), "fixtures", "issues.json"), []);
-      const wanted = String(keys).match(/S\d+/g) ?? [];
-      const picked = wanted.length ? all.filter((i) => wanted.includes(i.key)) : all.slice(0, cfg.maxIssues);
+      const wanted = pickKeys(keys);
+      const picked = wanted.length ? all.filter((i) => wanted.includes(i.key)) : all;
       const chosen = picked.slice(0, cfg.maxIssues);
       writeJson(paths.queue(), chosen);
       log(`queue: ${chosen.map((i) => i.key).join(", ") || "empty"}`);

@@ -1,6 +1,6 @@
 // Triage answers in prose more often than in bare JSON, so the queue parser
 // accepts both and only keeps keys that exist in the issue list.
-const KNOWN = new Set(["S1", "S2", "S3", "S4"]);
+const KNOWN = new Set(["S1", "S2", "S3", "S4", "S5", "S6"]);
 
 export function pickKeys(text) {
   const raw = String(text ?? "");
