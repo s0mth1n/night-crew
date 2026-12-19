@@ -155,7 +155,9 @@ export function createTools() {
           ``,
           issue.message ?? "",
           ``,
-          `Fixed by Tirion. Quality gate on this branch: ${gate}.`,
+          process.env.CREW_FAKE_GATE
+            ? "Dry run: no Sonar project configured, so no gate was read."
+            : `Fixed by Tirion. Quality gate on this branch: ${gate}.`,
         ].join("\n"),
       });
       results[key] = { ...(results[key] ?? {}), branch, pushed, pr: opened.url, reason: opened.reason ?? null };

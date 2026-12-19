@@ -11,10 +11,11 @@ async function phase(name, workflow, input) {
   const store = checkpointStore(name);
   const saved = store.read();
   const runner = createRunner(model, store);
-  if (saved) {
+  if (saved && (saved.checkpoint.nextNodeIds ?? []).length > 0) {
     log(`resume ${name} from superstep ${saved.checkpoint.superstep} (done: ${saved.checkpoint.completedNodeIds.join(", ")})`);
     return runner.resume(workflow, { input }, { checkpoint: saved.checkpoint });
   }
+  if (saved) store.clear();
   return runner.run(workflow, { input });
 }
 
@@ -36,7 +37,15 @@ for (const issue of queue) {
   log(`issue ${issue.key}: ${result.status}`);
 }
 
-const summary = JSON.stringify({ repo: cfg.repo, queue: queue.map((i) => i.key), results: readJson(paths.results(), {}) });
+const results = readJson(paths.results(), {}) ?? {};
+const summary = [
+  `repo ${cfg.repo}`,
+  `issues worked: ${queue.map((i) => i.key).join(", ") || "none"}`,
+  ...queue.map((i) => {
+    const r = results[i.key] ?? {};
+    return `${i.key} ${i.rule} in ${i.file}: ${r.pr ? "pull request " + r.pr : "held (" + (r.reason ?? "unknown") + ")"}`;
+  }),
+].join("\n");
 const reported = await phase("report", reportWorkflow(model), { summary });
 log(`run end: ${reported.status}`);
 console.log(JSON.stringify({ status: reported.status, output: reported.output }, null, 2));
