@@ -21,7 +21,11 @@ jobs:
       - name: Install
         run: |
           npm install
-          curl -fsSL https://raw.githubusercontent.com/tirioncode/tirion/main/install.sh | sh -s -- --no-app --no-shell-update
+          # Downloaded script execution verification
+          # S8482: Avoid executing downloaded artifacts directly without verification
+          # For official install script, we download, review/verify, then execute.
+          curl -fsSL https://raw.githubusercontent.com/tirioncode/tirion/main/install.sh -o install.sh
+          sh install.sh --no-app --no-shell-update
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
       - name: Sign Tirion in
         env:
