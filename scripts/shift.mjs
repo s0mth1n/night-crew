@@ -4,7 +4,8 @@
 import { spawnSync } from "node:child_process";
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { basename, join } from "node:path";
+import { tmpdir } from "node:os";
 import { ensureState, log } from "../src/log.mjs";
 
 const argHours = Number(process.argv[process.argv.indexOf("--hours") + 1] ?? 3);
@@ -64,7 +65,10 @@ try {
   mkdirSync(join(process.cwd(), "docs", "tirion"), { recursive: true });
   for (const [key, id] of Object.entries(sessions)) {
     const out = join(process.cwd(), "docs", "tirion", key);
-    const res = spawnSync(process.env.TIRION_BIN ?? "tirion", ["sessions", "export", id, "--html", "--output", out], { encoding: "utf8" });
+    // A session belongs to the workspace it ran in, so it is exported from the
+    // issue's worktree, not from the checkout.
+    const worktree = join(tmpdir(), "night-crew-work", basename(process.cwd()), key);
+    const res = spawnSync(process.env.TIRION_BIN ?? "tirion", ["sessions", "export", id, "--html", "--output", out], { encoding: "utf8", cwd: existsSync(worktree) ? worktree : process.cwd() });
     log(`shift: exported tirion session ${id} for ${key}: exit ${res.status}`);
   }
 } catch (err) {
