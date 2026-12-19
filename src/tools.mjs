@@ -5,7 +5,7 @@ import { tool } from "@future-agi/omega-core";
 import { cfg, fixtureMode } from "./config.mjs";
 import { ensureState, log, runsDir } from "./log.mjs";
 import { fetchIssues, gateStatus } from "./sonar.mjs";
-import { closePullRequest, countOpenPullRequests, findOpenPullRequest, git, openPullRequest, pushBranch, setDraft } from "./github.mjs";
+import { closePullRequest, countOpenPullRequests, findOpenPullRequest, git, markReady, openPullRequest, pushBranch } from "./github.mjs";
 import { pickKeys } from "./queue.mjs";
 
 export const paths = {
@@ -189,7 +189,7 @@ export function createTools() {
         current = await gateStatus({ pullRequest: opened.number });
       }
       if (current.status === "OK") {
-        await setDraft(opened.number, false);
+        await markReady(opened.nodeId);
         log(`pr ${key}: gate ${current.status}, ready for review ${opened.url}`);
         results[key] = { ...(results[key] ?? {}), branch, pushed, pr: opened.url, gate: current.status, reason: null };
         writeJson(paths.results(), results);

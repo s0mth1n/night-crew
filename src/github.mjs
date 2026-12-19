@@ -51,7 +51,7 @@ export async function findOpenPullRequest(branch) {
   if (!res.ok) return null;
   const list = await res.json();
   const pr = list[0];
-  return pr ? { url: pr.html_url, number: pr.number, draft: pr.draft } : null;
+  return pr ? { url: pr.html_url, number: pr.number, draft: pr.draft, nodeId: pr.node_id } : null;
 }
 
 export async function openPullRequest({ branch, base = "main", title, body, draft = false }) {
@@ -63,7 +63,23 @@ export async function openPullRequest({ branch, base = "main", title, body, draf
   });
   if (!res.ok) throw new Error(`open pr ${res.status}: ${(await res.text()).slice(0, 300)}`);
   const pr = await res.json();
-  return { url: pr.html_url, number: pr.number, draft: pr.draft };
+  return { url: pr.html_url, number: pr.number, draft: pr.draft, nodeId: pr.node_id };
+}
+
+// Marking a draft ready is a GraphQL mutation; the REST field is ignored.
+export async function markReady(nodeId) {
+  const res = await fetch(`${api}/graphql`, {
+    method: "POST",
+    headers: headers(),
+    body: JSON.stringify({
+      query: 'mutation($id:ID!){markPullRequestReadyForReview(input:{pullRequestId:$id}){pullRequest{isDraft url}}}',
+      variables: { id: nodeId },
+    }),
+  });
+  if (!res.ok) throw new Error(`mark ready ${res.status}: ${(await res.text()).slice(0, 200)}`);
+  const body = await res.json();
+  if (body.errors) throw new Error(`mark ready: ${JSON.stringify(body.errors).slice(0, 200)}`);
+  return body.data.markPullRequestReadyForReview.pullRequest;
 }
 
 // A draft pull request is how the branch gets analysed: SonarQube runs on pull
