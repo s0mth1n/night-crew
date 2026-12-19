@@ -21,7 +21,8 @@ jobs:
       - name: Install
         run: |
           npm install
-          curl -fsSL https://raw.githubusercontent.com/tirioncode/tirion/main/install.sh | sh -s -- --no-app --no-shell-update
+          curl -fsSL https://raw.githubusercontent.com/tirioncode/tirion/main/install.sh > install.sh
+          sh install.sh -s -- --no-app --no-shell-update
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
       - name: Sign Tirion in
         env:
