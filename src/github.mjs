@@ -25,16 +25,10 @@ export function pushBranch(branch, cwd) {
     return true;
   }
   const basic = Buffer.from(`x-access-token:${cfg.pushToken}`).toString("base64");
-  execFileSync("git", ["push", "--force", "-u", "origin", branch], {
-    cwd,
-    env: {
-      ...process.env,
-      GIT_CONFIG_COUNT: "1",
-      GIT_CONFIG_KEY_0: "http.https://github.com/.extraheader",
-      GIT_CONFIG_VALUE_0: `AUTHORIZATION: basic ${basic}`,
-    },
-    stdio: "pipe",
-  });
+  // Replace the checkout's own Authorization header rather than adding a second
+  // one: GitHub rejects a request that carries two.
+  execFileSync("git", ["config", "--replace-all", "http.https://github.com/.extraheader", `AUTHORIZATION: basic ${basic}`], { cwd, stdio: "pipe" });
+  execFileSync("git", ["push", "--force", "-u", "origin", branch], { cwd, stdio: "pipe" });
   return true;
 }
 
