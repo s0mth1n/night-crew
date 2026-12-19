@@ -17,14 +17,14 @@ export function git(args, cwd) {
 // The token goes in through the environment, not the remote URL or the command
 // line, so it never lands in .git/config or in a process listing.
 export function pushBranch(branch, cwd) {
-  if (!cfg.githubToken) return false;
+  if (!cfg.pushToken) return false;
   // On Actions the checkout already holds the token in the remote's config, and
   // adding a second Authorization header makes GitHub reject the push.
-  if (process.env.GITHUB_ACTIONS === "true") {
+  if (process.env.GITHUB_ACTIONS === "true" && cfg.pushToken === process.env.GITHUB_TOKEN) {
     execFileSync("git", ["push", "--force", "-u", "origin", branch], { cwd, stdio: "pipe" });
     return true;
   }
-  const basic = Buffer.from(`x-access-token:${cfg.githubToken}`).toString("base64");
+  const basic = Buffer.from(`x-access-token:${cfg.pushToken}`).toString("base64");
   execFileSync("git", ["push", "--force", "-u", "origin", branch], {
     cwd,
     env: {

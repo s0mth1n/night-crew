@@ -5,6 +5,9 @@ export const cfg = {
   sonarOrg: process.env.SONAR_ORG ?? "",
   sonarHost: process.env.SONAR_HOST_URL ?? "https://sonarcloud.io",
   githubToken: process.env.GITHUB_TOKEN ?? "",
+  // Pushing a branch that changes a workflow file needs the workflows scope, which
+  // the Actions token cannot have; a repo secret carries a token that can.
+  pushToken: process.env.CREW_PUSH_TOKEN ?? process.env.GITHUB_TOKEN ?? "",
   tirionBin: process.env.TIRION_BIN ?? "tirion",
   tirionProvider: process.env.TIRION_PROVIDER_PROFILE ?? "google",
   tirionModel: process.env.TIRION_MODEL ?? "gemini-3.5-flash-lite",

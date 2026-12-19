@@ -34,6 +34,7 @@ jobs:
           SONAR_PROJECT_KEY: ${{ vars.SONAR_PROJECT_KEY }}
           SONAR_ORG: ${{ vars.SONAR_ORG }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CREW_PUSH_TOKEN: ${{ secrets.CREW_PUSH_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
         run: |
           node src/shim.mjs > shim.log 2>&1 &
@@ -77,6 +78,7 @@ jobs:
           SONAR_PROJECT_KEY: ${{ vars.SONAR_PROJECT_KEY }}
           SONAR_ORG: ${{ vars.SONAR_ORG }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CREW_PUSH_TOKEN: ${{ secrets.CREW_PUSH_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
         run: |
           node src/shim.mjs > shim.log 2>&1 &
