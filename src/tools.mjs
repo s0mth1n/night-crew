@@ -5,7 +5,7 @@ import { tool } from "@future-agi/omega-core";
 import { cfg, fixtureMode } from "./config.mjs";
 import { ensureState, log, runsDir } from "./log.mjs";
 import { fetchIssues, gateStatus } from "./sonar.mjs";
-import { git, openPullRequest } from "./github.mjs";
+import { git, openPullRequest, pushBranch } from "./github.mjs";
 import { pickKeys } from "./queue.mjs";
 
 export const paths = {
@@ -145,11 +145,7 @@ export function createTools() {
         return { key, opened: false, reason: `gate ${gate}` };
       }
       const worktree = paths.work(key);
-      let pushed = false;
-      if (cfg.githubToken) {
-        git(["push", "-u", "origin", branch], worktree);
-        pushed = true;
-      }
+      const pushed = pushBranch(branch, worktree);
       const issue = (readJson(paths.queue(), []) ?? []).find((i) => i.key === key) ?? {};
       const opened = await openPullRequest({
         branch,

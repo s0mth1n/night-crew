@@ -3,17 +3,33 @@ import { cfg } from "./config.mjs";
 
 const api = "https://api.github.com";
 
-function headers() {
-  return {
-    authorization: `Bearer ${cfg.githubToken}`,
-    accept: "application/vnd.github+json",
-    "content-type": "application/json",
-    "user-agent": "night-crew",
-  };
-}
+const headers = () => ({
+  authorization: `Bearer ${cfg.githubToken}`,
+  accept: "application/vnd.github+json",
+  "content-type": "application/json",
+  "user-agent": "night-crew",
+});
 
 export function git(args, cwd) {
   return execFileSync("git", args, { cwd, encoding: "utf8" }).trim();
+}
+
+// The token goes in through the environment, not the remote URL or the command
+// line, so it never lands in .git/config or in a process listing.
+export function pushBranch(branch, cwd) {
+  if (!cfg.githubToken) return false;
+  const basic = Buffer.from(`x-access-token:${cfg.githubToken}`).toString("base64");
+  execFileSync("git", ["push", "-u", "origin", branch], {
+    cwd,
+    env: {
+      ...process.env,
+      GIT_CONFIG_COUNT: "1",
+      GIT_CONFIG_KEY_0: "http.https://github.com/.extraheader",
+      GIT_CONFIG_VALUE_0: `AUTHORIZATION: basic ${basic}`,
+    },
+    stdio: "pipe",
+  });
+  return true;
 }
 
 export async function openPullRequest({ branch, base = "main", title, body }) {
