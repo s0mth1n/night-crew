@@ -223,6 +223,17 @@ export function createTools() {
     description: "Push the branch and open a pull request, only when the gate passed.",
     inputSchema: { key: "string", branch: "string", gate: "string" },
     execute: async ({ key, branch, gate }) => {
+      try {
+        return await openPr({ key, branch, gate });
+      } catch (err) {
+        const detail = String(err?.stderr ?? err?.message ?? err).replace(/\s+/g, " ").slice(0, 300);
+        log(`pr ${key}: failed, ${detail}`);
+        throw err;
+      }
+    },
+  });
+
+  async function openPr({ key, branch, gate }) {
       const results = readJson(paths.results(), {});
       if (gate === "CHECKS_FAILED" || gate === "ERROR") {
         results[key] = { ...(results[key] ?? {}), branch, pr: null, reason: `gate ${gate}` };
@@ -280,8 +291,7 @@ export function createTools() {
       results[key] = { ...(results[key] ?? {}), branch, pushed, pr: null, gate: current.status, reason: `gate ${current.status}` };
       writeJson(paths.results(), results);
       return { key, opened: false, url: opened.url, gate: current.status };
-    },
-  });
+  }
 
   const report = tool({
     name: "write_report",
