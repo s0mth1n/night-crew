@@ -3,7 +3,7 @@
 // or a restart after a crash still gives one run per interval, not two.
 import { spawnSync } from "node:child_process";
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import { tmpdir } from "node:os";
 import { ensureState, log } from "../src/log.mjs";
@@ -19,7 +19,14 @@ const writeSchedule = (value) => writeFileSync(scheduleFile, JSON.stringify(valu
 const schedule = readSchedule();
 const now = () => Date.now();
 const startedAt = new Date();
-if (!schedule.windowEnd || new Date(schedule.windowEnd).getTime() < now()) {
+const freshWindow = !schedule.windowEnd || new Date(schedule.windowEnd).getTime() < now();
+if (freshWindow) {
+  // A new night starts from a clean slate: the last night's results must not make
+  // this one skip an issue that another run held.
+  for (const name of ["results.json", "queue.json", "attempts.json"]) {
+    const from = join(ensureState(), name);
+    if (existsSync(from)) renameSync(from, join(ensureState(), `previous-${name}`));
+  }
   schedule.windowEnd = new Date(now() + argHours * 3600_000).toISOString();
 }
 writeSchedule(schedule);
