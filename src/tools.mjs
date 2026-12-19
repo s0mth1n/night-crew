@@ -1,6 +1,6 @@
 import { spawnSync } from "node:child_process";
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { tmpdir } from "node:os";
 import { tool } from "@future-agi/omega-core";
 import { cfg, fixtureMode } from "./config.mjs";
@@ -13,7 +13,9 @@ export const paths = {
   issues: () => join(ensureState(), "issues.json"),
   queue: () => join(ensureState(), "queue.json"),
   results: () => join(ensureState(), "results.json"),
-  work: (key) => join(tmpdir(), "night-crew-work", key),
+  // Unique per checkout: two repositories must never share a worktree path.
+  work: (key) => join(tmpdir(), "night-crew-work", basename(process.cwd()), key),
+  attempts: () => join(ensureState(), "attempts.json"),
 };
 
 export const readJson = (file, fallback) => (existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : fallback);
@@ -93,19 +95,28 @@ export function createTools() {
     },
   });
 
+  // Restartable by design: the worktree is put back to the branch's committed
+  // state and the call carries the attempt number, so the tool journal sees a
+  // new call on a clean tree instead of refusing to repeat the interrupted one.
   const fix = tool({
     name: "fix_issue",
     description: "Give one issue to Tirion in its own git worktree and commit what it changed.",
-    inputSchema: { key: "string" },
+    inputSchema: { key: "string", attempt: "number" },
     execute: (args) => {
       const issue = (readJson(paths.queue(), []) ?? []).find((i) => i.key === args.key) ?? args;
       const worktree = paths.work(issue.key);
       const branch = `night/${issue.key.toLowerCase()}`;
+      const attempt = Number(args.attempt ?? 1);
       mkdirSync(dirname(worktree), { recursive: true });
       if (!existsSync(worktree)) {
         git(["worktree", "add", "-B", branch, worktree, "HEAD"], process.cwd());
+        log(`fix ${issue.key}: attempt ${attempt}, worktree created at ${branch}`);
+      } else {
+        git(["reset", "--hard", "HEAD"], worktree);
+        git(["clean", "-fd"], worktree);
+        log(`fix ${issue.key}: attempt ${attempt}, worktree reset to the committed state`);
       }
-      log(`fix ${issue.key}: tirion on ${issue.rule} in ${issue.file}`);
+      log(`fix ${issue.key}: attempt ${attempt} started, tirion on ${issue.rule} in ${issue.file}`);
       const res = runTirion(issue, worktree);
       if (!res.ok) {
         log(`fix ${issue.key}: tirion failed with ${res.status}`);
@@ -121,7 +132,7 @@ export function createTools() {
              "-c", "user.email=" + (process.env.GIT_AUTHOR_EMAIL ?? "sriniv4sreddy@users.noreply.github.com"),
              "commit", "-m", `Fix ${issue.rule} in ${issue.file}`], worktree);
       }
-      log(`fix ${issue.key}: ${dirty ? "committed on " + branch : "nothing to commit"}`);
+      log(`fix ${issue.key}: attempt ${attempt} completed, ${dirty ? "committed on " + branch : "nothing to commit"}`);
       return { key: issue.key, branch, worktree, changed: Boolean(dirty) };
     },
   });

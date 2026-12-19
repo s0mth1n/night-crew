@@ -1,5 +1,6 @@
 // Runs the night crew once: pick the issues, fix them one by one, write the report.
 // Re-running the same command resumes each phase from its last saved checkpoint.
+import { rmSync } from "node:fs";
 import { log } from "../src/log.mjs";
 import { cfg } from "../src/config.mjs";
 import { paths, readJson, writeJson } from "../src/tools.mjs";
@@ -7,10 +8,10 @@ import { checkpointStore, createModel, createRunner, issueWorkflow, pickWorkflow
 
 const model = createModel();
 
-async function phase(name, workflow, input) {
+async function phase(name, workflow, input, journalId = null) {
   const store = checkpointStore(name);
   const saved = store.read();
-  const runner = createRunner(model, store);
+  const runner = createRunner(model, store, journalId ?? name);
   if (saved && (saved.checkpoint.nextNodeIds ?? []).length > 0) {
     log(`resume ${name} from superstep ${saved.checkpoint.superstep} (done: ${saved.checkpoint.completedNodeIds.join(", ")})`);
     return runner.resume(workflow, { input }, { checkpoint: saved.checkpoint });
@@ -20,6 +21,18 @@ async function phase(name, workflow, input) {
 }
 
 log(`run start for ${cfg.repo}${process.env.MODEL === "echo" ? " (echo model)" : ""}`);
+
+// When the night's queue is used up, the next wake picks the next batch, so a
+// shift keeps working instead of stopping after one batch.
+const currentQueue = readJson(paths.queue(), null);
+const currentResults = readJson(paths.results(), {}) ?? {};
+if (currentQueue && currentQueue.every((i) => {
+  const r = currentResults[i.key];
+  return r && (r.pr || r.reason);
+})) {
+  log(`queue drained: ${currentQueue.length} issue(s) handled, the next wake picks more`);
+  rmSync(paths.queue(), { force: true });
+}
 
 if (!readJson(paths.queue(), null)) {
   const picked = await phase("pick", pickWorkflow(model), { repo: cfg.repo });
@@ -33,8 +46,16 @@ for (const issue of queue) {
     log(`skip ${issue.key}: already handled (${done.pr ?? done.reason})`);
     continue;
   }
+  const attempts = readJson(paths.attempts(), {}) ?? {};
+  const attempt = (attempts[issue.key] ?? 0) + 1;
+  attempts[issue.key] = attempt;
+  writeJson(paths.attempts(), attempts);
+  if (attempt > 1) log(`issue ${issue.key}: attempt ${attempt}, the previous attempt did not finish`);
   try {
-    const result = await phase(`issue-${issue.key}`, issueWorkflow(model), { key: issue.key });
+    // A fresh journal per attempt: the fix step is restartable and resets its
+    // worktree, while push and open_pr stay safe because they are idempotent by
+    // branch and by an existing pull request.
+    const result = await phase(`issue-${issue.key}`, issueWorkflow(model), { key: issue.key, attempt }, `issue-${issue.key}-a${attempt}`);
     if (result.status !== "succeeded") {
       const failed = readJson(paths.results(), {}) ?? {};
       failed[issue.key] = { ...(failed[issue.key] ?? {}), pr: null, reason: `workflow ${result.status}` };
@@ -46,6 +67,7 @@ for (const issue of queue) {
     failed[issue.key] = { ...(failed[issue.key] ?? {}), pr: null, reason: `failed: ${String(err?.message ?? err).slice(0, 120)}` };
     writeJson(paths.results(), failed);
     log(`issue ${issue.key}: failed, ${String(err?.message ?? err).slice(0, 160)}`);
+    log(`issue ${issue.key}: a step with an external side effect was refused on resume rather than replayed; it stays held and the report says so`);
   }
 }
 

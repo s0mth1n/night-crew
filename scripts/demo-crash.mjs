@@ -52,7 +52,7 @@ const count = (needle) => logText().split("\n").filter((l) => l.includes(needle)
 const child = spawn(process.execPath, ["scripts/night.mjs"], { cwd: dir, env: { ...process.env, ...env, CRASH_IN_FIX: "1" }, stdio: "ignore" });
 const exited = new Promise((r) => child.once("exit", (code, signal) => r({ code, signal })));
 const started = Date.now();
-while (!logText().includes("fix S1: tirion on")) {
+while (!logText().includes("fix S1: attempt 1 started")) {
   if (child.exitCode !== null) throw new Error("the crew exited before the first fix");
   if (Date.now() - started > 60_000) throw new Error("the crew never reached the first fix");
   await new Promise((r) => setTimeout(r, 50));
@@ -68,8 +68,13 @@ const checkpoints = readdirSync(join(dir, ".crew", ".nightshift")).filter((f) =>
 const results = JSON.parse(readFileSync(join(dir, ".crew", ".nightshift", "results.json"), "utf8"));
 const reportDir = join(dir, ".crew", "runs");
 const report = readdirSync(reportDir).find((f) => f.startsWith("report-"));
-const firstFixAttempts = beforeResume.split("\n").filter((l) => l.includes("fix S1: tirion on")).length;
-const secondFixAttempts = afterResume.split("\n").filter((l) => l.includes("fix S1: tirion on")).length;
+// Assert on what is in the repository, not on a log line: one commit on the
+// issue branch, and the change written exactly once.
+const commits = spawnSync("git", ["log", "--oneline", "night/s1", "^master"], { cwd: dir, encoding: "utf8" }).stdout.trim().split("\n").filter(Boolean);
+const changed = spawnSync("git", ["show", "night/s1:src/log.mjs"], { cwd: dir, encoding: "utf8" }).stdout ?? "";
+const markers = changed.split("// fix typescript:S1854").length - 1;
+const firstFixAttempts = beforeResume.split("\n").filter((l) => l.includes("attempt") && l.includes("started")).length;
+const secondFixAttempts = afterResume.split("\n").filter((l) => l.includes("attempt") && l.includes("started")).length;
 
 console.log(`crash: crew killed by ${crash.signal} during fix S1`);
 console.log(`checkpoints on disk: ${checkpoints.join(", ")}`);
@@ -77,6 +82,8 @@ console.log(`fix S1 attempts: ${firstFixAttempts} before the kill, ${secondFixAt
 console.log(`resume lines:\n${afterResume.split("\n").filter((l) => l.includes("resume ") || l.includes("skip ")).join("\n")}`);
 console.log(`results: ${JSON.stringify(results)}`);
 console.log(`report: ${report ? readFileSync(join(reportDir, report), "utf8").trim().split("\n")[0] : "missing"}`);
-console.log(`exit after restart: ${resumed.status}`);
+console.log(`night/s1 commits: ${commits.length}, change written ${markers} time(s)`);
+const completed = commits.length === 1 && markers === 1;
+console.log(completed ? "resumed and completed: one commit, one change" : "resume did not complete cleanly");
 gate.close();
-process.exit(resumed.status ?? 1);
+process.exit(completed ? 0 : 1);

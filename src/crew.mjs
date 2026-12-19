@@ -54,7 +54,7 @@ export function issueWorkflow(model) {
     name: "Fix one issue",
     steps: [
       inputStep(),
-      toolStep("fix", "fix_issue", { arguments: { key: "{{input.key}}" } }),
+      toolStep("fix", "fix_issue", { arguments: { key: "{{input.key}}", attempt: "{{input.attempt}}" } }),
       toolStep("push", "push_branch", { arguments: { key: "{{input.key}}", branch: "{{nodes.fix.content.branch}}" } }),
       toolStep("verify", "verify_issue", {
         arguments: { key: "{{input.key}}", branch: "{{nodes.fix.content.branch}}" },
@@ -84,13 +84,13 @@ export function reportWorkflow(model) {
 // again; the tool journal answers a succeeded tool call from its record and
 // refuses to re-run one that was started and never finished, so a kill inside a
 // single node does not repeat its side effects.
-export function createRunner(model = createModel(), checkpoint = null) {
+export function createRunner(model = createModel(), checkpoint = null, journalId = null) {
   const tools = new ToolRegistry();
   for (const definition of createTools()) tools.register(definition);
   const runtime = new OmegaRuntime({ tools, providers: new ProviderRegistry().register(model) });
   const journal = {
     store: new FileOmegaDurableTaskJournalStore(join(ensureState(), "tool-journal.json")),
-    runId: checkpoint?.name ?? "night-crew",
+    runId: journalId ?? checkpoint?.name ?? "night-crew",
   };
   return new AgentWorkflowRunner({
     runtime,
