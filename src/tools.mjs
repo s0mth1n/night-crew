@@ -150,7 +150,7 @@ export function createTools() {
     inputSchema: { key: "string", branch: "string", gate: "string" },
     execute: async ({ key, branch, gate }) => {
       const results = readJson(paths.results(), {});
-      if (gate !== "OK" && gate !== "PASSED") {
+      if (gate === "CHECKS_FAILED" || gate === "ERROR") {
         results[key] = { ...(results[key] ?? {}), branch, pr: null, reason: `gate ${gate}` };
         writeJson(paths.results(), results);
         log(`pr ${key}: held, gate is ${gate}`);
