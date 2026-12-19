@@ -5,7 +5,7 @@ import { tool } from "@future-agi/omega-core";
 import { cfg, fixtureMode } from "./config.mjs";
 import { ensureState, log, runsDir } from "./log.mjs";
 import { fetchIssues, gateStatus } from "./sonar.mjs";
-import { closePullRequest, git, openPullRequest, pushBranch, setDraft } from "./github.mjs";
+import { closePullRequest, findOpenPullRequest, git, openPullRequest, pushBranch, setDraft } from "./github.mjs";
 import { pickKeys } from "./queue.mjs";
 
 export const paths = {
@@ -159,7 +159,8 @@ export function createTools() {
       const worktree = paths.work(key);
       const pushed = pushBranch(branch, worktree);
       const issue = (readJson(paths.queue(), []) ?? []).find((i) => i.key === key) ?? {};
-      const opened = await openPullRequest({
+      const existing = await findOpenPullRequest(branch);
+      const opened = existing ?? await openPullRequest({
         branch,
         draft: true,
         title: `Fix ${issue.rule ?? "issue"} in ${issue.file ?? "the code"}`,

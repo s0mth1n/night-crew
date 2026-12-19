@@ -32,6 +32,20 @@ export function pushBranch(branch, cwd) {
   return true;
 }
 
+// A restarted run must never open a second pull request for the same branch, so
+// the existing one is reused by its stable head.
+export async function findOpenPullRequest(branch) {
+  if (!cfg.githubToken) return null;
+  const url = new URL(`${api}/repos/${cfg.repo}/pulls`);
+  url.searchParams.set("state", "open");
+  url.searchParams.set("head", `${cfg.repo.split("/")[0]}:${branch}`);
+  const res = await fetch(url, { headers: headers() });
+  if (!res.ok) return null;
+  const list = await res.json();
+  const pr = list[0];
+  return pr ? { url: pr.html_url, number: pr.number, draft: pr.draft } : null;
+}
+
 export async function openPullRequest({ branch, base = "main", title, body, draft = false }) {
   if (!cfg.githubToken) return { url: null, number: null, reason: "no GITHUB_TOKEN" };
   const res = await fetch(`${api}/repos/${cfg.repo}/pulls`, {

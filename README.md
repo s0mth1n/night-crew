@@ -1,74 +1,83 @@
 # night-crew
 
-A night shift for a SonarQube project. Four agents read the project's open issues while you sleep, pick the safe ones, hand each to [Tirion](https://sonar.com) to fix, run the checks, and open a pull request only when the quality gate on that branch passes. In the morning you get a report instead of a wall of notifications.
+A night shift for a SonarQube project. Agents read the open issues while you sleep, pick the safe ones, hand each to Tirion, and open a pull request only when the SonarQube quality gate on that branch passes. In the morning you get a report instead of a wall of notifications.
 
-Built for the WeMakeDevs Night Shift hackathon. The agents run on [Omega](https://github.com/future-agi/omega) and every code change is written by Tirion.
+Built for the WeMakeDevs Night Shift hackathon. The agents run on [Omega](https://github.com/future-agi/omega). Every code change goes through Tirion.
 
 ## The crew
 
-- **triage** reads the open issues and keeps the ones that are safe to fix without a person: one-file code smells and small bugs, nothing that changes public behaviour.
-- **fixer** is not a model agent. It runs `tirion --prompt` in a git worktree, one branch per issue, and commits what Tirion wrote.
-- **verifier** runs the project's checks in that worktree and reads the SonarQube quality gate for the branch.
+- **triage** reads the open issues and keeps the ones safe to fix without a person: a fix that stays inside one file, does not change behaviour, and does not touch secrets or permissions.
+- **fixer** runs `tirion --prompt` in a git worktree, one branch per issue, and commits what Tirion wrote.
+- **verifier** runs the project's checks in that worktree.
 - **reporter** writes the morning report from what actually happened, including what was held back.
 
-The gate is the gatekeeper. A branch that does not pass it never becomes a pull request; it goes into the report as held.
+The SonarQube gate is the last word. A branch goes up as a draft pull request, SonarQube analyses it, the crew reads the gate, and the pull request is marked ready only if the gate says OK. Anything else is closed with the gate result in a comment.
 
-## How a night runs
+## Run it cold
 
-1. `pick` reads the issues and saves tonight's queue to `.nightshift/queue.json`.
-2. For each queued issue, `fix -> verify -> pr` runs as one Omega workflow in its own worktree.
-3. `report` writes `runs/report-YYYY-MM-DD.md`.
+```
+node --version          # 22.18 or newer
+npm install
+cp .env.example .env    # then fill it in
+node scripts/night.mjs
+```
 
-Every step appends a timestamped line to `runs/night-shift.log`, so the log is a record of the night, not a summary written afterwards.
+Run the same command again and it resumes. Without a SonarQube project it reads `fixtures/issues.json`, which is how the crash test runs.
 
-## Crash safety
-
-Each phase checkpoints to `.nightshift/checkpoint-<phase>.json` after every superstep, written to a temp file and renamed so a kill mid-write leaves the previous checkpoint intact.
-
-Run the same command again and each phase resumes from its last saved step. Finished issues are skipped; the issue that was in flight is retried from its own checkpoint.
+## Kill it and start it again
 
 ```
 npm run demo:crash
 ```
 
-That script copies the project to a temp directory, kills the crew with SIGKILL during the first fix, restarts it, and prints how many times each step ran. It uses the offline stub for Tirion and the echo model, so it costs nothing and needs no keys.
+That copies the project to a temp directory, kills the crew with SIGKILL in the middle of the first fix, starts it again, and prints how many times each step ran. The step that was in flight is retried; everything already finished is not.
 
-## Run it
-
-```
-node --version   # 22.18 or newer
-npm install
-cp .env.example .env
-```
-
-Then, in a project you want the crew to work on:
+To do it by hand in a real run:
 
 ```
-node scripts/night.mjs
+node scripts/night.mjs &          # start the night
+kill -9 %1                        # pull the plug
+node scripts/night.mjs            # it carries on from the last saved step
 ```
 
-Run it again to resume. Without `SONAR_TOKEN` it works from `fixtures/issues.json`, which is how the demo runs.
+Checkpoints live in `.nightshift/checkpoint-<phase>.json`, written to a temp file and renamed, so a kill mid-write leaves the previous one intact. They are kept out of git.
 
-## Model
+## Built with Tirion
 
-The agents talk to any OpenAI-compatible endpoint. `src/shim.mjs` sits in front of it because Omega 1.5.0 sends `prompt_cache_key` on every request and Gemini's OpenAI-compatible endpoint rejects unknown fields with a 400. The shim drops that field and forwards the rest.
+Every change the crew proposes is written by `tirion --prompt ... --mode build --access workspace` running inside the issue's worktree. The log line for each fix names the rule, the file and the Tirion session (`runs/tirion-<issue>.log`). Nothing in this repository's source was written by hand after the crew was switched on; the first pull request it opened is in the pull request list.
 
-```
-GEMINI_API_KEY=... node src/shim.mjs &
-MODEL=live node scripts/night.mjs
-```
+## SonarQube
 
-Tirion talks to Gemini directly, no shim needed: `tirion auth set google` once, then `--build-provider-profile google`.
+- Project: https://sonarcloud.io/project/overview?id=s0mth1n_night-crew
+- Gate: Sonar way (the event gate, unmodified). Automatic Analysis is on, so every push and every pull request is analysed without a scanner in CI.
+- Gate status is read from `/api/qualitygates/project_status` for the branch, unauthenticated, for this public project.
+
+Gate status on `main`: see the badge below. It applies to the commit it links to, not to the whole history.
+
+[![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=s0mth1n_night-crew&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=s0mth1n_night-crew)
 
 ## The six-hour run
 
-`.github/workflows/night-shift.yml` runs the crew in two chained jobs of three hours each. The second job starts from the state the first one committed, which is the same resume path the crash test exercises. The workflow commits `runs/` and `.nightshift/` back to the branch it works on, so the log in the repository is the log of the night.
+`.github/workflows/night-shift.yml` runs the crew in two chained jobs, each with a 200-minute timeout, on the default branch's schedule and on demand. The second job starts from the state the first one committed, which is the same resume path the crash test exercises.
+
+Window of the run for this submission: filled in from the workflow's own timestamps when the run finishes, with the start and end time of each job and a link to the log.
+
+## Morning report
+
+`runs/report-YYYY-MM-DD.md` is committed by the workflow, so the report in the repository is the report the crew wrote that night.
+
+## Other AI tools used
+
+- Tirion (Sonar) wrote every code change the crew proposes.
+- Omega (Future AGI) runs the agents, the workflow, the checkpoints and the resume.
+- Gemini 3.5 Flash-Lite, free tier, through a small shim in `src/shim.mjs`, because Omega 1.5.0 sends `prompt_cache_key` and Gemini's OpenAI-compatible endpoint rejects unknown fields.
+- Claude Code wrote the first version of this repository's scaffolding, before the crew was switched on.
 
 ## What it does not do
 
 - It does not push to the default branch. Everything goes through a pull request.
-- It does not decide that a fix is correct. It runs your checks and reads the gate; a human still reads the diff.
-- It does not work on security hotspots or anything that changes behaviour. Triage drops those.
+- It does not decide a fix is correct. It runs your checks and reads the gate; a person still reads the diff.
+- It does not touch secrets, permissions or anything that changes behaviour. Triage drops those.
 
 ## Licence
 
