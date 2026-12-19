@@ -3,8 +3,10 @@ import { cfg } from "./config.mjs";
 
 const api = "https://api.github.com";
 
+// The Actions token is not permitted to create pull requests in this repository,
+// so the same token that carries the push carries the pull request.
 const headers = () => ({
-  authorization: `Bearer ${cfg.githubToken}`,
+  authorization: `Bearer ${cfg.pushToken || cfg.githubToken}`,
   accept: "application/vnd.github+json",
   "content-type": "application/json",
   "user-agent": "night-crew",
