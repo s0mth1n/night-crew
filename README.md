@@ -40,7 +40,7 @@ kill -9 %1                        # pull the plug
 node scripts/night.mjs            # it carries on from the last saved step
 ```
 
-Checkpoints live in `.nightshift/checkpoint-<phase>.json`, written to a temp file and renamed, so a kill mid-write leaves the previous one intact. They are kept out of git.
+Checkpoints live in `.nightshift/checkpoint-<phase>.json`, written to a temp file and renamed, so a kill mid-write leaves the previous one intact. They are private to the machine and kept out of git; what the shift commits is `.nightshift/schedule.json` (the last run time), `queue.json`, `issues.json`, `results.json` and `runs/`.
 
 ## Built with Tirion
 
@@ -58,7 +58,7 @@ Gate status on `main`: see the badge below. It applies to the commit it links to
 
 ## The six-hour run
 
-`.github/workflows/night-shift.yml` runs the crew in two chained jobs, each with a 200-minute timeout, on the default branch's schedule and on demand. The second job starts from the state the first one committed, which is the same resume path the crash test exercises.
+`.github/workflows/night-shift.yml` runs `scripts/shift.mjs` in two chained jobs of three hours each. The shift is a worker: it runs the crew every 20 minutes, writes `lastRunAt` to `.nightshift/schedule.json` before it sleeps, and stops when its window ends. A duplicate start or a restart reads the same file, so a night still gets one run per interval. The second job starts from the state the first one committed, which is the same resume path the crash test exercises.
 
 Window of the run for this submission: filled in from the workflow's own timestamps when the run finishes, with the start and end time of each job and a link to the log.
 

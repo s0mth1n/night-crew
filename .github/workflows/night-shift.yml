@@ -31,7 +31,7 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: nohup node src/shim.mjs > shim.log 2>&1 &
-      - name: Run the crew
+      - name: Work the shift
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
@@ -39,7 +39,7 @@ jobs:
           SONAR_ORG: ${{ vars.SONAR_ORG }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
-        run: node scripts/night.mjs
+        run: node scripts/shift.mjs --hours 3
       - name: Keep the night
         if: always()
         run: |
@@ -72,7 +72,7 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: nohup node src/shim.mjs > shim.log 2>&1 &
-      - name: Resume the crew
+      - name: Work the second half of the shift
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
@@ -80,7 +80,7 @@ jobs:
           SONAR_ORG: ${{ vars.SONAR_ORG }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
-        run: node scripts/night.mjs
+        run: node scripts/shift.mjs --hours 3
       - name: Keep the night
         if: always()
         run: |
