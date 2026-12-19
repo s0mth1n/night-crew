@@ -205,3 +205,6 @@
 2026-12-19T11:00:20.914Z [run 50447993296/second-half] checkpoint report: superstep 3 done [input, report, save, saved] next []
 2026-12-19T11:00:20.915Z [run 50447993296/second-half] run end: succeeded, 13 issue(s) held without a pull request
 2026-12-19T11:00:20.945Z [run 50447993296/second-half] shift: run 9 finished with exit 1
+2026-12-19T11:00:22.333Z [run 50447993296/second-half] shift: run 9 committed to the branch
+2026-12-19T11:19:23.443Z [run 50447993296/second-half] shift: exported tirion session night-crew-2026-12-19-AaKMZBZaS6vKHFKCUhNI for AaKMZBZaS6vKHFKCUhNI: exit 0
+2026-12-19T11:19:23.443Z [run 50447993296/second-half] shift end: 2026-12-19T11:19:23.443Z, 9 runs in this window
