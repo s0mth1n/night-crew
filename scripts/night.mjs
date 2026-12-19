@@ -47,5 +47,12 @@ const summary = [
   }),
 ].join("\n");
 const reported = await phase("report", reportWorkflow(model), { summary });
-log(`run end: ${reported.status}`);
+const finalResults = readJson(paths.results(), {}) ?? {};
+const held = Object.entries(finalResults).filter(([, r]) => !r.pr);
+if (held.length) {
+  process.exitCode = 1;
+  log(`run end: ${reported.status}, ${held.length} issue(s) held without a pull request`);
+} else {
+  log(`run end: ${reported.status}, every issue that was worked has a pull request`);
+}
 console.log(JSON.stringify({ status: reported.status, output: reported.output }, null, 2));

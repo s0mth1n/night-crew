@@ -5,7 +5,7 @@ import { tool } from "@future-agi/omega-core";
 import { cfg, fixtureMode } from "./config.mjs";
 import { ensureState, log, runsDir } from "./log.mjs";
 import { fetchIssues, gateStatus } from "./sonar.mjs";
-import { closePullRequest, findOpenPullRequest, git, openPullRequest, pushBranch, setDraft } from "./github.mjs";
+import { closePullRequest, countOpenPullRequests, findOpenPullRequest, git, openPullRequest, pushBranch, setDraft } from "./github.mjs";
 import { pickKeys } from "./queue.mjs";
 
 export const paths = {
@@ -76,11 +76,16 @@ export function createTools() {
     name: "save_queue",
     description: "Save the issues this run will work on, in order.",
     inputSchema: { keys: "string" },
-    execute: ({ keys }) => {
+    execute: async ({ keys }) => {
       const all = readJson(paths.issues(), []);
       const wanted = pickKeys(keys, all.map((i) => i.key));
       const picked = wanted.length ? all.filter((i) => wanted.includes(i.key)) : all;
-      const chosen = picked.slice(0, cfg.maxIssues);
+      // Automatic analysis only covers the five most recently active pull requests,
+      // so the crew keeps at most two open at a time.
+      const open = await countOpenPullRequests();
+      const room = Math.max(0, 2 - open);
+      const chosen = room === 0 ? [] : picked.slice(0, Math.min(cfg.maxIssues, room));
+      if (room === 0) log(`queue: ${open} pull requests already open, nothing new tonight`);
       writeJson(paths.queue(), chosen);
       log(`queue: ${chosen.map((i) => i.key).join(", ") || "empty"}`);
       return { count: chosen.length, keys: chosen.map((i) => i.key) };

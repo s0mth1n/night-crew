@@ -19,7 +19,7 @@ export function git(args, cwd) {
 export function pushBranch(branch, cwd) {
   if (!cfg.githubToken) return false;
   const basic = Buffer.from(`x-access-token:${cfg.githubToken}`).toString("base64");
-  execFileSync("git", ["push", "-u", "origin", branch], {
+  execFileSync("git", ["push", "--force-with-lease", "-u", "origin", branch], {
     cwd,
     env: {
       ...process.env,
@@ -30,6 +30,14 @@ export function pushBranch(branch, cwd) {
     stdio: "pipe",
   });
   return true;
+}
+
+export async function countOpenPullRequests() {
+  if (!cfg.githubToken) return 0;
+  const res = await fetch(`${api}/repos/${cfg.repo}/pulls?state=open&per_page=100`, { headers: headers() });
+  if (!res.ok) return 0;
+  const list = await res.json();
+  return list.length;
 }
 
 // A restarted run must never open a second pull request for the same branch, so
