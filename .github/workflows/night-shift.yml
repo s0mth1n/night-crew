@@ -1,0 +1,91 @@
+name: night shift
+
+on:
+  schedule:
+    - cron: "30 18 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  first-half:
+    runs-on: ubuntu-latest
+    timeout-minutes: 200
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.18"
+      - name: Install
+        run: |
+          npm install
+          curl -fsSL https://raw.githubusercontent.com/tirioncode/tirion/main/install.sh | sh -s -- --no-app --no-shell-update
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - name: Sign Tirion in
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: printf '%s' "$GEMINI_API_KEY" | tirion auth set google
+      - name: Start the model shim
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: nohup node src/shim.mjs > shim.log 2>&1 &
+      - name: Run the crew
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_PROJECT_KEY: ${{ vars.SONAR_PROJECT_KEY }}
+          SONAR_ORG: ${{ vars.SONAR_ORG }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: node scripts/night.mjs
+      - name: Keep the night
+        if: always()
+        run: |
+          git config user.name "B Srinivas Reddy"
+          git config user.email "sriniv4sreddy@users.noreply.github.com"
+          git add -A runs .nightshift
+          git diff --quiet --cached || git commit -m "Night shift: first half"
+          git push
+  second-half:
+    needs: first-half
+    runs-on: ubuntu-latest
+    timeout-minutes: 200
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.18"
+      - name: Install
+        run: |
+          npm install
+          curl -fsSL https://raw.githubusercontent.com/tirioncode/tirion/main/install.sh | sh -s -- --no-app --no-shell-update
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - name: Sign Tirion in
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: printf '%s' "$GEMINI_API_KEY" | tirion auth set google
+      - name: Start the model shim
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: nohup node src/shim.mjs > shim.log 2>&1 &
+      - name: Resume the crew
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_PROJECT_KEY: ${{ vars.SONAR_PROJECT_KEY }}
+          SONAR_ORG: ${{ vars.SONAR_ORG }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: node scripts/night.mjs
+      - name: Keep the night
+        if: always()
+        run: |
+          git config user.name "B Srinivas Reddy"
+          git config user.email "sriniv4sreddy@users.noreply.github.com"
+          git add -A runs .nightshift
+          git diff --quiet --cached || git commit -m "Night shift: second half"
+          git push

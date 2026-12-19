@@ -1,0 +1,6 @@
+[
+  { "key": "S1", "rule": "typescript:S1854", "file": "src/queue.ts", "line": 42, "severity": "MINOR", "type": "CODE_SMELL", "message": "Remove this useless assignment to variable 'retries'." },
+  { "key": "S2", "rule": "typescript:S1128", "file": "src/report.ts", "line": 3, "severity": "MINOR", "type": "CODE_SMELL", "message": "Remove this unused import of 'basename'." },
+  { "key": "S3", "rule": "typescript:S3776", "file": "src/triage.ts", "line": 18, "severity": "MAJOR", "type": "CODE_SMELL", "message": "Refactor this function to reduce its cognitive complexity from 24 to the allowed 15." },
+  { "key": "S4", "rule": "typescript:S6544", "file": "src/crew.ts", "line": 57, "severity": "CRITICAL", "type": "BUG", "message": "Promise-returning function provided where a void return was expected." }
+]

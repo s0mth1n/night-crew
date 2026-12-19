@@ -1,0 +1,42 @@
+// Runs the night crew once: pick the issues, fix them one by one, write the report.
+// Re-running the same command resumes each phase from its last saved checkpoint.
+import { log } from "../src/log.mjs";
+import { cfg } from "../src/config.mjs";
+import { paths, readJson } from "../src/tools.mjs";
+import { checkpointStore, createModel, createRunner, issueWorkflow, pickWorkflow, reportWorkflow } from "../src/crew.mjs";
+
+const model = createModel();
+
+async function phase(name, workflow, input) {
+  const store = checkpointStore(name);
+  const saved = store.read();
+  const runner = createRunner(model, store);
+  if (saved) {
+    log(`resume ${name} from superstep ${saved.checkpoint.superstep} (done: ${saved.checkpoint.completedNodeIds.join(", ")})`);
+    return runner.resume(workflow, { input }, { checkpoint: saved.checkpoint });
+  }
+  return runner.run(workflow, { input });
+}
+
+log(`run start for ${cfg.repo}${process.env.MODEL === "echo" ? " (echo model)" : ""}`);
+
+if (!readJson(paths.queue(), null)) {
+  const picked = await phase("pick", pickWorkflow(model), { repo: cfg.repo });
+  log(`picked: ${JSON.stringify(picked.output)}`);
+}
+
+const queue = readJson(paths.queue(), []) ?? [];
+for (const issue of queue) {
+  const done = (readJson(paths.results(), {}) ?? {})[issue.key];
+  if (done && (done.pr || done.reason)) {
+    log(`skip ${issue.key}: already handled (${done.pr ?? done.reason})`);
+    continue;
+  }
+  const result = await phase(`issue-${issue.key}`, issueWorkflow(model), { key: issue.key });
+  log(`issue ${issue.key}: ${result.status}`);
+}
+
+const summary = JSON.stringify({ repo: cfg.repo, queue: queue.map((i) => i.key), results: readJson(paths.results(), {}) });
+const reported = await phase("report", reportWorkflow(model), { summary });
+log(`run end: ${reported.status}`);
+console.log(JSON.stringify({ status: reported.status, output: reported.output }, null, 2));
