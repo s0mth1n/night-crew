@@ -134,9 +134,9 @@ export function createTools() {
         ? [...wanted.map((k) => eligible.find((i) => i.key === k)), ...ranked.filter((i) => !wanted.includes(i.key))]
         : ranked;
       // Automatic analysis only covers the five most recently active pull requests,
-      // so the crew keeps at most two open at a time.
+      // so the crew keeps at most four open at a time and every one of them is analysed.
       const open = await countOpenPullRequests();
-      const room = Math.max(0, 2 - open);
+      const room = Math.max(0, 4 - open);
       const chosen = room === 0 ? [] : picked.slice(0, Math.min(cfg.maxIssues, room));
       if (room === 0) log(`queue: ${open} pull requests already open, nothing new tonight`);
       writeJson(paths.queue(), chosen);
