@@ -2,7 +2,7 @@ import { spawnSync } from "node:child_process";
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { tool } from "@future-agi/omega-core";
-import { cfg, fixtureMode } from "./config.mjs";
+import { cfg } from "./config.mjs";
 import { ensureState, log, runsDir } from "./log.mjs";
 import { fetchIssues, gateStatus } from "./sonar.mjs";
 import { git, openPullRequest } from "./github.mjs";
