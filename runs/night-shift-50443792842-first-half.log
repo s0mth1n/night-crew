@@ -1,0 +1,27 @@
+2026-12-19T04:32:39.344Z [run 50443792842/first-half] shift start: 2026-12-19T04:32:39.343Z, window ends 2026-12-19T07:32:39.343Z, run every 20 min
+2026-12-19T04:32:39.344Z [run 50443792842/first-half] shift: due-run 2026-12-19T04:32:39.344Z
+2026-12-19T04:32:40.134Z [run 50443792842/first-half] run start for s0mth1n/night-crew
+2026-12-19T04:32:40.145Z [run 50443792842/first-half] checkpoint pick: superstep 0 done [input] next [collect]
+2026-12-19T04:32:40.601Z [run 50443792842/first-half] collect: 21 open issues (sonarqube)
+2026-12-19T04:32:40.605Z [run 50443792842/first-half] checkpoint pick: superstep 1 done [input, collect] next [triage]
+2026-12-19T04:32:41.249Z [run 50443792842/first-half] checkpoint pick: superstep 2 done [input, collect, triage] next [queue]
+2026-12-19T04:32:41.472Z [run 50443792842/first-half] queue: AaKMZBZaS6vKHFKCUhNG githubactions:S6505, refused 11 issue(s) by rule
+2026-12-19T04:32:41.480Z [run 50443792842/first-half] checkpoint pick: superstep 3 done [input, collect, triage, queue] next [picked]
+2026-12-19T04:32:41.481Z [run 50443792842/first-half] checkpoint pick: superstep 4 done [input, collect, triage, queue, picked] next []
+2026-12-19T04:32:41.481Z [run 50443792842/first-half] checkpoint pick: superstep 4 done [input, collect, triage, queue, picked] next []
+2026-12-19T04:32:41.482Z [run 50443792842/first-half] picked: {"count":1,"keys":["AaKMZBZaS6vKHFKCUhNG"]}
+2026-12-19T04:32:41.484Z [run 50443792842/first-half] checkpoint issue-AaKMZBZaS6vKHFKCUhNG: superstep 0 done [input] next [fix]
+2026-12-19T04:32:41.504Z [run 50443792842/first-half] fix AaKMZBZaS6vKHFKCUhNG: attempt 1, worktree created at night/aakmzbzas6vkhfkcuhng
+2026-12-19T04:32:41.504Z [run 50443792842/first-half] fix AaKMZBZaS6vKHFKCUhNG: attempt 1 started, tirion on githubactions:S6505 in .github/workflows/night-shift.yml
+2026-12-19T04:32:46.226Z [run 50443792842/first-half] fix AaKMZBZaS6vKHFKCUhNG: attempt 1 completed, committed on night/aakmzbzas6vkhfkcuhng
+2026-12-19T04:32:46.229Z [run 50443792842/first-half] checkpoint issue-AaKMZBZaS6vKHFKCUhNG: superstep 1 done [input, fix] next [push]
+2026-12-19T04:32:47.534Z [run 50443792842/first-half] checkpoint issue-AaKMZBZaS6vKHFKCUhNG: superstep 2 done [input, fix] next []
+2026-12-19T04:32:47.535Z [run 50443792842/first-half] issue AaKMZBZaS6vKHFKCUhNG: failed
+2026-12-19T04:32:47.537Z [run 50443792842/first-half] checkpoint report: superstep 0 done [input] next [report]
+2026-12-19T04:32:48.306Z [run 50443792842/first-half] checkpoint report: superstep 1 done [input, report] next [save]
+2026-12-19T04:32:48.309Z [run 50443792842/first-half] report: /home/runner/work/night-crew/night-crew/runs/report-2026-12-19.md
+2026-12-19T04:32:48.311Z [run 50443792842/first-half] checkpoint report: superstep 2 done [input, report, save] next [saved]
+2026-12-19T04:32:48.311Z [run 50443792842/first-half] checkpoint report: superstep 3 done [input, report, save, saved] next []
+2026-12-19T04:32:48.311Z [run 50443792842/first-half] checkpoint report: superstep 3 done [input, report, save, saved] next []
+2026-12-19T04:32:48.312Z [run 50443792842/first-half] run end: succeeded, 12 issue(s) held without a pull request
+2026-12-19T04:32:48.340Z [run 50443792842/first-half] shift: run 1 finished with exit 1
