@@ -21,11 +21,11 @@ export function pushBranch(branch, cwd) {
   // On Actions the checkout already holds the token in the remote's config, and
   // adding a second Authorization header makes GitHub reject the push.
   if (process.env.GITHUB_ACTIONS === "true") {
-    execFileSync("git", ["push", "--force-with-lease", "-u", "origin", branch], { cwd, stdio: "pipe" });
+    execFileSync("git", ["push", "--force", "-u", "origin", branch], { cwd, stdio: "pipe" });
     return true;
   }
   const basic = Buffer.from(`x-access-token:${cfg.githubToken}`).toString("base64");
-  execFileSync("git", ["push", "--force-with-lease", "-u", "origin", branch], {
+  execFileSync("git", ["push", "--force", "-u", "origin", branch], {
     cwd,
     env: {
       ...process.env,
