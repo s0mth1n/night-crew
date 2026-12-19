@@ -183,10 +183,10 @@ export function createTools() {
         log(`pr ${key}: ${opened.reason ?? "no pull request"}`);
         return { key, opened: false, reason: opened.reason };
       }
-      let current = await gateStatus({ branch });
+      let current = await gateStatus({ pullRequest: opened.number });
       for (let i = 0; i < 24 && current.status === "UNKNOWN"; i++) {
         await new Promise((r) => setTimeout(r, 10_000));
-        current = await gateStatus({ branch });
+        current = await gateStatus({ pullRequest: opened.number });
       }
       if (current.status === "OK") {
         await setDraft(opened.number, false);

@@ -27,11 +27,14 @@ export async function fetchIssues({ pageSize = 50 } = {}) {
   }));
 }
 
-export async function gateStatus({ branch = "main" } = {}) {
+// A pull request is analysed as a pull request, not as a branch: the gate for it
+// is read with the pullRequest parameter, or SonarQube says the branch does not exist.
+export async function gateStatus({ branch = "main", pullRequest = null } = {}) {
   if (process.env.CREW_FAKE_GATE) return { status: process.env.CREW_FAKE_GATE, conditions: [] };
   const url = new URL("/api/qualitygates/project_status", cfg.sonarHost);
   url.searchParams.set("projectKey", cfg.sonarProject);
-  url.searchParams.set("branch", branch);
+  if (pullRequest) url.searchParams.set("pullRequest", String(pullRequest));
+  else url.searchParams.set("branch", branch);
   const res = await fetch(url, { headers: headers() });
   if (!res.ok) return { status: "UNKNOWN", conditions: [], reason: `sonar gate ${res.status}` };
   const body = await res.json();
