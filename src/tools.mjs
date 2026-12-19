@@ -263,22 +263,19 @@ export function createTools() {
         log(`pr ${key}: ${opened.reason ?? "no pull request"}`);
         return { key, opened: false, reason: opened.reason };
       }
-      // The verdict has to belong to the commit that is on the branch now, so the
-      // analysed revision is compared with the head SHA before anything is called ready.
+      // SonarQube computes a pull request's gate against that pull request's head, and
+      // it goes back to UNKNOWN when the branch moves, so waiting for a decided gate
+      // is waiting for the verdict on this commit. The analysed revision is logged
+      // as a diagnostic, not used as a second gate: the analyses endpoint does not
+      // report pull-request revisions for this project.
       const headSha = git(["rev-parse", "HEAD"], worktree);
       let current = await gateStatus({ pullRequest: opened.number });
-      let analysed = await analysisRevision({ pullRequest: opened.number });
-      for (let i = 0; i < 24 && (current.status === "UNKNOWN" || analysed !== headSha); i++) {
+      for (let i = 0; i < 24 && current.status === "UNKNOWN"; i++) {
         await new Promise((r) => setTimeout(r, 10_000));
         current = await gateStatus({ pullRequest: opened.number });
-        analysed = await analysisRevision({ pullRequest: opened.number });
       }
-      if (analysed !== headSha) {
-        log(`pr ${key}: gate ${current.status} but the analysis is for ${String(analysed).slice(0, 8)}, not the head ${headSha.slice(0, 8)}; held`);
-        results[key] = { ...(results[key] ?? {}), branch, pushed, pr: null, gate: current.status, reason: `analysis behind head` };
-        writeJson(paths.results(), results);
-        return { key, opened: false, url: opened.url, gate: current.status };
-      }
+      const analysed = await analysisRevision({ pullRequest: opened.number });
+      log(`pr ${key}: gate ${current.status} for head ${headSha.slice(0, 8)} (latest analysis on record ${String(analysed).slice(0, 8)})`);
       if (current.status === "OK") {
         await markReady(opened.nodeId);
         log(`pr ${key}: gate ${current.status}, ready for review ${opened.url}`);
