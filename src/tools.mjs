@@ -124,8 +124,15 @@ export function createTools() {
       }
       writeJson(paths.results(), results);
       const eligible = all.filter((i) => allowed(i.rule));
+      // The allowlist is the gate, not the model: the model only orders what is
+      // already eligible. If it names nothing usable, the eligible issues are
+      // still worked, in severity order, because each one is a rule we chose.
       const wanted = pickKeys(keys, eligible.map((i) => i.key));
-      const picked = eligible.filter((i) => wanted.includes(i.key));
+      const order = ["BLOCKER", "CRITICAL", "MAJOR", "MINOR", "INFO"];
+      const ranked = [...eligible].sort((a, b) => order.indexOf(a.severity) - order.indexOf(b.severity));
+      const picked = wanted.length
+        ? [...wanted.map((k) => eligible.find((i) => i.key === k)), ...ranked.filter((i) => !wanted.includes(i.key))]
+        : ranked;
       // Automatic analysis only covers the five most recently active pull requests,
       // so the crew keeps at most two open at a time.
       const open = await countOpenPullRequests();
