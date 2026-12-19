@@ -32,14 +32,43 @@ export function pushBranch(branch, cwd) {
   return true;
 }
 
-export async function openPullRequest({ branch, base = "main", title, body }) {
+export async function openPullRequest({ branch, base = "main", title, body, draft = false }) {
   if (!cfg.githubToken) return { url: null, number: null, reason: "no GITHUB_TOKEN" };
   const res = await fetch(`${api}/repos/${cfg.repo}/pulls`, {
     method: "POST",
     headers: headers(),
-    body: JSON.stringify({ title, head: branch, base, body }),
+    body: JSON.stringify({ title, head: branch, base, body, draft }),
   });
   if (!res.ok) throw new Error(`open pr ${res.status}: ${(await res.text()).slice(0, 300)}`);
   const pr = await res.json();
-  return { url: pr.html_url, number: pr.number };
+  return { url: pr.html_url, number: pr.number, draft: pr.draft };
+}
+
+// A draft pull request is how the branch gets analysed: SonarQube runs on pull
+// requests, not on a branch nobody has asked about yet.
+export async function setDraft(number, draft) {
+  const res = await fetch(`${api}/repos/${cfg.repo}/pulls/${number}`, {
+    method: "PATCH",
+    headers: headers(),
+    body: JSON.stringify({ draft }),
+  });
+  if (!res.ok) throw new Error(`update pr ${res.status}: ${(await res.text()).slice(0, 200)}`);
+  return res.json();
+}
+
+export async function closePullRequest(number, comment) {
+  if (comment) {
+    await fetch(`${api}/repos/${cfg.repo}/issues/${number}/comments`, {
+      method: "POST",
+      headers: headers(),
+      body: JSON.stringify({ body: comment }),
+    });
+  }
+  const res = await fetch(`${api}/repos/${cfg.repo}/pulls/${number}`, {
+    method: "PATCH",
+    headers: headers(),
+    body: JSON.stringify({ state: "closed" }),
+  });
+  if (!res.ok) throw new Error(`close pr ${res.status}`);
+  return res.json();
 }

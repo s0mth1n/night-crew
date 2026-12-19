@@ -12,7 +12,8 @@ const triageSpec = (model) => ({
   instructions: [
     "You are the triage agent of a SonarQube night crew.",
     "You get a JSON array of open issues. Reply with a JSON array of the keys that are safe to fix without a human:",
-    "code smells and small bugs in one file, no security hotspots, no issues that change public behaviour.",
+    "a fix that stays inside one file, does not change what the program does for its users, and does not touch secrets or permissions.",
+    "Security issues count when the fix is local, such as pinning a version or narrowing a permission. Prefer the most serious.",
     "At most three keys, most useful first. Reply with the JSON array only.",
   ].join(" "),
   model: model.id,

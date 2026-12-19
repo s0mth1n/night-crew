@@ -5,7 +5,7 @@ import { tool } from "@future-agi/omega-core";
 import { cfg, fixtureMode } from "./config.mjs";
 import { ensureState, log, runsDir } from "./log.mjs";
 import { fetchIssues, gateStatus } from "./sonar.mjs";
-import { git, openPullRequest, pushBranch } from "./github.mjs";
+import { closePullRequest, git, openPullRequest, pushBranch, setDraft } from "./github.mjs";
 import { pickKeys } from "./queue.mjs";
 
 export const paths = {
@@ -139,15 +139,8 @@ export function createTools() {
       const worktree = paths.work(key);
       const checks = spawnSync("sh", ["-c", cfg.checkCommand], { cwd: worktree, encoding: "utf8", timeout: 20 * 60 * 1000 });
       const checksOk = checks.status === 0;
-      // Automatic analysis picks the branch up within a minute or two; wait for
-      // its result rather than calling an unanalysed branch a failure.
-      let gate = await gateStatus({ branch });
-      for (let i = 0; i < 18 && gate.status === "UNKNOWN"; i++) {
-        await new Promise((r) => setTimeout(r, 10_000));
-        gate = await gateStatus({ branch });
-      }
-      log(`verify ${key}: checks ${checksOk ? "green" : "red"}, gate ${gate.status}`);
-      return { key, branch, checksOk, gate: gate.status, conditions: gate.conditions };
+      log(`verify ${key}: checks ${checksOk ? "green" : "red"}`);
+      return { key, branch, checksOk, gate: checksOk ? "PENDING" : "CHECKS_FAILED" };
     },
   });
 
@@ -168,21 +161,39 @@ export function createTools() {
       const issue = (readJson(paths.queue(), []) ?? []).find((i) => i.key === key) ?? {};
       const opened = await openPullRequest({
         branch,
+        draft: true,
         title: `Fix ${issue.rule ?? "issue"} in ${issue.file ?? "the code"}`,
         body: [
           `SonarQube issue: ${issue.rule ?? key} in ${issue.file ?? ""}`,
           ``,
           issue.message ?? "",
           ``,
-          process.env.CREW_FAKE_GATE
-            ? "Dry run: no Sonar project configured, so no gate was read."
-            : `Fixed by Tirion. Quality gate on this branch: ${gate}.`,
+          "Opened as a draft while the quality gate runs on this branch. It is marked ready only if the gate passes; otherwise it is closed with the gate result.",
         ].join("\n"),
       });
-      results[key] = { ...(results[key] ?? {}), branch, pushed, pr: opened.url, reason: opened.reason ?? null };
+      if (!opened.number) {
+        results[key] = { ...(results[key] ?? {}), branch, pushed, pr: null, reason: opened.reason ?? "no pull request" };
+        writeJson(paths.results(), results);
+        log(`pr ${key}: ${opened.reason ?? "no pull request"}`);
+        return { key, opened: false, reason: opened.reason };
+      }
+      let current = await gateStatus({ branch });
+      for (let i = 0; i < 24 && current.status === "UNKNOWN"; i++) {
+        await new Promise((r) => setTimeout(r, 10_000));
+        current = await gateStatus({ branch });
+      }
+      if (current.status === "OK") {
+        await setDraft(opened.number, false);
+        log(`pr ${key}: gate ${current.status}, ready for review ${opened.url}`);
+        results[key] = { ...(results[key] ?? {}), branch, pushed, pr: opened.url, gate: current.status, reason: null };
+        writeJson(paths.results(), results);
+        return { key, opened: true, url: opened.url, gate: current.status };
+      }
+      await closePullRequest(opened.number, `Closed by the night crew: the quality gate on this branch came back ${current.status}. Nothing is merged without a passing gate.`);
+      log(`pr ${key}: gate ${current.status}, pull request closed ${opened.url}`);
+      results[key] = { ...(results[key] ?? {}), branch, pushed, pr: null, gate: current.status, reason: `gate ${current.status}` };
       writeJson(paths.results(), results);
-      log(`pr ${key}: ${opened.url ?? "no token, branch kept local"}`);
-      return { key, opened: Boolean(opened.url), url: opened.url };
+      return { key, opened: false, url: opened.url, gate: current.status };
     },
   });
 
