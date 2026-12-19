@@ -27,10 +27,6 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: printf '%s' "$GEMINI_API_KEY" | tirion auth set google
-      - name: Start the model shim
-        env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-        run: nohup node src/shim.mjs > shim.log 2>&1 &
       - name: Work the shift
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -39,17 +35,22 @@ jobs:
           SONAR_ORG: ${{ vars.SONAR_ORG }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
-        run: node scripts/shift.mjs --hours 3
+        run: |
+          node src/shim.mjs > shim.log 2>&1 &
+          sleep 2
+          node scripts/shift.mjs --hours 3
       - name: Keep the night
         if: always()
         run: |
           git config user.name "B Srinivas Reddy"
           git config user.email "sriniv4sreddy@users.noreply.github.com"
-          git add -A runs .nightshift
+          git add -A runs
+          git add -f .nightshift/schedule.json .nightshift/results.json 2>/dev/null || true
           git diff --quiet --cached || git commit -m "Night shift: first half"
           git push
   second-half:
     needs: first-half
+    if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 200
     steps:
@@ -68,10 +69,6 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: printf '%s' "$GEMINI_API_KEY" | tirion auth set google
-      - name: Start the model shim
-        env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-        run: nohup node src/shim.mjs > shim.log 2>&1 &
       - name: Work the second half of the shift
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -80,12 +77,16 @@ jobs:
           SONAR_ORG: ${{ vars.SONAR_ORG }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
-        run: node scripts/shift.mjs --hours 3
+        run: |
+          node src/shim.mjs > shim.log 2>&1 &
+          sleep 2
+          node scripts/shift.mjs --hours 3
       - name: Keep the night
         if: always()
         run: |
           git config user.name "B Srinivas Reddy"
           git config user.email "sriniv4sreddy@users.noreply.github.com"
-          git add -A runs .nightshift
+          git add -A runs
+          git add -f .nightshift/schedule.json .nightshift/results.json 2>/dev/null || true
           git diff --quiet --cached || git commit -m "Night shift: second half"
           git push

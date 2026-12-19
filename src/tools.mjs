@@ -1,6 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
+import { tmpdir } from "node:os";
 import { tool } from "@future-agi/omega-core";
 import { cfg, fixtureMode } from "./config.mjs";
 import { ensureState, log, runsDir } from "./log.mjs";
@@ -12,7 +13,7 @@ export const paths = {
   issues: () => join(ensureState(), "issues.json"),
   queue: () => join(ensureState(), "queue.json"),
   results: () => join(ensureState(), "results.json"),
-  work: (key) => join(ensureState(), "work", key),
+  work: (key) => join(tmpdir(), "night-crew-work", key),
 };
 
 export const readJson = (file, fallback) => (existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : fallback);

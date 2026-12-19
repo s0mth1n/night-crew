@@ -16,5 +16,5 @@ export function pickKeys(text, known) {
   }
   const found = raw.match(/[A-Za-z0-9_-]{2,}/g) ?? [];
   const keys = [...new Set(found)].filter((k) => allowed.has(k));
-  return keys.length ? keys : [...allowed];
+  return keys;
 }

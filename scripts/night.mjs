@@ -2,7 +2,7 @@
 // Re-running the same command resumes each phase from its last saved checkpoint.
 import { log } from "../src/log.mjs";
 import { cfg } from "../src/config.mjs";
-import { paths, readJson } from "../src/tools.mjs";
+import { paths, readJson, writeJson } from "../src/tools.mjs";
 import { checkpointStore, createModel, createRunner, issueWorkflow, pickWorkflow, reportWorkflow } from "../src/crew.mjs";
 
 const model = createModel();
@@ -33,8 +33,20 @@ for (const issue of queue) {
     log(`skip ${issue.key}: already handled (${done.pr ?? done.reason})`);
     continue;
   }
-  const result = await phase(`issue-${issue.key}`, issueWorkflow(model), { key: issue.key });
-  log(`issue ${issue.key}: ${result.status}`);
+  try {
+    const result = await phase(`issue-${issue.key}`, issueWorkflow(model), { key: issue.key });
+    if (result.status !== "succeeded") {
+      const failed = readJson(paths.results(), {}) ?? {};
+      failed[issue.key] = { ...(failed[issue.key] ?? {}), pr: null, reason: `workflow ${result.status}` };
+      writeJson(paths.results(), failed);
+    }
+    log(`issue ${issue.key}: ${result.status}`);
+  } catch (err) {
+    const failed = readJson(paths.results(), {}) ?? {};
+    failed[issue.key] = { ...(failed[issue.key] ?? {}), pr: null, reason: `failed: ${String(err?.message ?? err).slice(0, 120)}` };
+    writeJson(paths.results(), failed);
+    log(`issue ${issue.key}: failed, ${String(err?.message ?? err).slice(0, 160)}`);
+  }
 }
 
 const results = readJson(paths.results(), {}) ?? {};

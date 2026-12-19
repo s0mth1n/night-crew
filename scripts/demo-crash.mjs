@@ -1,7 +1,8 @@
 // Kills the crew in the middle of a fix, starts it again, and prints what was
 // repeated and what was not. Runs on a throwaway copy of this project.
 import { spawn, spawnSync } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, symlinkSync } from "node:fs";
+import http from "node:http";
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const root = new URL("..", import.meta.url).pathname;
@@ -19,14 +20,31 @@ await sh("git", ["init", "-q"]);
 await sh("git", ["add", "-A"]);
 await sh("git", ["-c", "user.email=demo@example.com", "-c", "user.name=demo", "commit", "-qm", "demo copy"]);
 
+// A stub SonarQube on a local port: the demo reads a real gate endpoint, it does
+// not switch the gate off inside the crew.
+const gate = http.createServer((req, res) => {
+  res.writeHead(200, { "content-type": "application/json" });
+  res.end(JSON.stringify({ projectStatus: { status: "OK", conditions: [] } }));
+});
+await new Promise((r) => gate.listen(8799, "127.0.0.1", r));
+
 const env = {
   CREW_DATA: join(dir, ".crew"),
   TIRION_BIN: "stub",
   MODEL: "echo",
   CHECK_COMMAND: "true",
-  CREW_FAKE_GATE: "OK",
+  SONAR_HOST_URL: "http://127.0.0.1:8799",
+  SONAR_PROJECT_KEY: "demo",
   GITHUB_TOKEN: "",
 };
+// The demo runs on the echo model, which cannot pick issues, so tonight's queue
+// is seeded with one issue. Everything after that is the crew's own work.
+mkdirSync(join(dir, ".crew", ".nightshift"), { recursive: true });
+writeFileSync(
+  join(dir, ".crew", ".nightshift", "queue.json"),
+  JSON.stringify([{ key: "S1", rule: "typescript:S1854", file: "src/log.mjs", line: 5, severity: "MINOR", message: "Remove this useless assignment." }]),
+);
+
 const logFile = join(dir, ".crew", "runs", "night-shift.log");
 const logText = () => (existsSync(logFile) ? readFileSync(logFile, "utf8") : "");
 const count = (needle) => logText().split("\n").filter((l) => l.includes(needle)).length;
@@ -60,4 +78,5 @@ console.log(`resume lines:\n${afterResume.split("\n").filter((l) => l.includes("
 console.log(`results: ${JSON.stringify(results)}`);
 console.log(`report: ${report ? readFileSync(join(reportDir, report), "utf8").trim().split("\n")[0] : "missing"}`);
 console.log(`exit after restart: ${resumed.status}`);
+gate.close();
 process.exit(resumed.status ?? 1);

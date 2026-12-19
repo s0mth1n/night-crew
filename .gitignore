@@ -2,7 +2,8 @@ node_modules/
 .env
 .crew/
 .omega/
-.nightshift/work/
-.nightshift/checkpoint-*
+.nightshift/
+!.nightshift/schedule.json
+!.nightshift/results.json
 *.log
 !runs/*.log
