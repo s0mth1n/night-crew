@@ -77,3 +77,25 @@
 2026-12-19T09:03:34.013Z [run 50447993296/second-half] checkpoint report: superstep 3 done [input, report, save, saved] next []
 2026-12-19T09:03:34.013Z [run 50447993296/second-half] run end: succeeded, 13 issue(s) held without a pull request
 2026-12-19T09:03:34.033Z [run 50447993296/second-half] shift: run 3 finished with exit 1
+2026-12-19T09:03:35.284Z [run 50447993296/second-half] shift: run 3 committed to the branch
+2026-12-19T09:19:35.899Z [run 50447993296/second-half] shift: due-run 2026-12-19T09:19:35.899Z
+2026-12-19T09:19:37.232Z [run 50447993296/second-half] run start for s0mth1n/night-crew
+2026-12-19T09:19:37.232Z [run 50447993296/second-half] queue drained: 1 issue(s) handled, the next wake picks more
+2026-12-19T09:19:37.250Z [run 50447993296/second-half] checkpoint pick: superstep 0 done [input] next [collect]
+2026-12-19T09:19:37.938Z [run 50447993296/second-half] collect: 22 open issues (sonarqube)
+2026-12-19T09:19:37.943Z [run 50447993296/second-half] checkpoint pick: superstep 1 done [input, collect] next [triage]
+2026-12-19T09:19:38.669Z [run 50447993296/second-half] checkpoint pick: superstep 2 done [input, collect, triage] next [queue]
+2026-12-19T09:19:38.911Z [run 50447993296/second-half] queue: 2 pull requests already open, nothing new tonight
+2026-12-19T09:19:38.911Z [run 50447993296/second-half] queue: empty, refused 12 issue(s) by rule
+2026-12-19T09:19:38.919Z [run 50447993296/second-half] checkpoint pick: superstep 3 done [input, collect, triage, queue] next [picked]
+2026-12-19T09:19:38.920Z [run 50447993296/second-half] checkpoint pick: superstep 4 done [input, collect, triage, queue, picked] next []
+2026-12-19T09:19:38.921Z [run 50447993296/second-half] checkpoint pick: superstep 4 done [input, collect, triage, queue, picked] next []
+2026-12-19T09:19:38.922Z [run 50447993296/second-half] picked: {"count":0,"keys":[]}
+2026-12-19T09:19:38.924Z [run 50447993296/second-half] checkpoint report: superstep 0 done [input] next [report]
+2026-12-19T09:19:39.923Z [run 50447993296/second-half] checkpoint report: superstep 1 done [input, report] next [save]
+2026-12-19T09:19:39.930Z [run 50447993296/second-half] report: /home/runner/work/night-crew/night-crew/runs/report-2026-12-19.md
+2026-12-19T09:19:39.932Z [run 50447993296/second-half] checkpoint report: superstep 2 done [input, report, save] next [saved]
+2026-12-19T09:19:39.934Z [run 50447993296/second-half] checkpoint report: superstep 3 done [input, report, save, saved] next []
+2026-12-19T09:19:39.934Z [run 50447993296/second-half] checkpoint report: superstep 3 done [input, report, save, saved] next []
+2026-12-19T09:19:39.934Z [run 50447993296/second-half] run end: succeeded, 13 issue(s) held without a pull request
+2026-12-19T09:19:39.964Z [run 50447993296/second-half] shift: run 4 finished with exit 1
