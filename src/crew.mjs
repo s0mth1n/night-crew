@@ -27,8 +27,10 @@ const reporterSpec = (model) => ({
   name: "Reporter",
   instructions: [
     "Write the morning report for the developer who was asleep.",
-    "Six lines at most. Say what was fixed, what the quality gate said, what was held back and why, and what needs a person.",
-    "Be honest about anything that did not work. No greeting, no sign-off.",
+    "Start with what the crew refused to touch and the reason for each, then what it fixed and the gate result for each.",
+    "A line that says held 2 with the gate unknown is better than a line that claims a fix.",
+    "Keep every link that is given to you. Eight lines at most. Be honest about what went wrong.",
+    "No greeting, no sign-off.",
   ].join(" "),
   model: model.id,
   tools: [],

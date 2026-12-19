@@ -19,3 +19,15 @@ test("falls back to the issue keys it can see", () => {
 test("drops keys it does not recognise", () => {
   assert.deepEqual(pickKeys('["S9","S1"]', KNOWN), ["S1"]);
 });
+
+test("an empty answer queues nothing", () => {
+  assert.deepEqual(pickKeys("[]", KNOWN), []);
+});
+
+test("an unparseable answer queues nothing", () => {
+  assert.deepEqual(pickKeys("Nothing here is safe to touch tonight.", KNOWN), []);
+});
+
+test("a hallucinated key queues nothing", () => {
+  assert.deepEqual(pickKeys('["S99","nope"]', KNOWN), []);
+});

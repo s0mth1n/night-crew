@@ -6,10 +6,28 @@ Built for the WeMakeDevs Night Shift hackathon. The agents run on [Omega](https:
 
 ## The crew
 
-- **triage** reads the open issues and keeps the ones safe to fix without a person: a fix that stays inside one file, does not change behaviour, and does not touch secrets or permissions.
+- **triage** reads the open issues and keeps the ones whose rule is on the crew's allowlist. Everything else is refused by name, with the rule and the reason recorded in the report. An answer that names nothing usable produces an empty night, not the whole backlog.
 - **fixer** runs `tirion --prompt` in a git worktree, one branch per issue, and commits what Tirion wrote.
 - **verifier** runs the project's checks in that worktree.
 - **reporter** writes the morning report from what actually happened, including what was held back.
+
+## What it will and will not touch
+
+The crew fixes a named set of rules and nothing else. This is deliberate: a wrong fix costs more than an unfixed issue, so the safe answer is usually "not tonight".
+
+| Rule | What the fix is |
+| --- | --- |
+| `javascript:S1128` | remove an unused import |
+| `javascript:S1481` | remove an unused local variable |
+| `javascript:S1854` | remove a useless assignment |
+| `javascript:S3626` | remove a redundant jump |
+| `githubactions:S6505` | stop lifecycle scripts running during install |
+| `githubactions:S6506` | require https on a download |
+| `githubactions:S8233` | move write permissions from the workflow to the job |
+| `githubactions:S8543` | pin dependency versions |
+| `githubactions:S8482` | verify a downloaded artifact before running it |
+
+Every other rule, including every security rule the crew has no safe mechanical fix for, is refused with `rule <key> is not on the crew's allowlist` and appears in the morning report under what was refused.
 
 The SonarQube gate is the last word. A branch goes up as a draft pull request, SonarQube analyses it, the crew reads the gate, and the pull request is marked ready only if the gate says OK. Anything else is closed with the gate result in a comment.
 
@@ -40,11 +58,11 @@ kill -9 %1                        # pull the plug
 node scripts/night.mjs            # it carries on from the last saved step
 ```
 
-Checkpoints live in `.nightshift/checkpoint-<phase>.json`, written to a temp file and renamed, so a kill mid-write leaves the previous one intact. They are private to the machine and kept out of git; what the shift commits is `.nightshift/schedule.json` (the last run time), `queue.json`, `issues.json`, `results.json` and `runs/`.
+Checkpoints live in `.nightshift/checkpoint-<phase>.json`, written to a temp file and renamed, so a kill mid-write leaves the previous one intact. They are private to the machine and kept out of git. What the shift commits is `runs/` plus `.nightshift/schedule.json` and `.nightshift/results.json`, which is what lets the second job continue the first one's night.
 
 ## Built with Tirion
 
-Every change the crew proposes is written by `tirion --prompt ... --mode build --access workspace` running inside the issue's worktree. The log line for each fix names the rule, the file and the Tirion session (`runs/tirion-<issue>.log`). Nothing in this repository's source was written by hand after the crew was switched on; the first pull request it opened is in the pull request list.
+Every change the crew proposes is written by `tirion --prompt ... --mode build --access workspace` running inside the issue's worktree. The log line for each fix names the rule, the file, the attempt number and the Tirion session (`runs/tirion-<issue>.log`). The pull request the crew opened for a real SonarQube issue is #2, decided by the gate on that pull request; #1 was a hand-made dry run from before the project was connected and its gate was never read.
 
 ## SonarQube
 
@@ -75,7 +93,7 @@ Window of the run for this submission: filled in from the workflow's own timesta
 
 ## What it does not do
 
-- It does not push to the default branch. Everything goes through a pull request.
+- It does not push code to the default branch. Everything goes through a pull request. The workflow does commit `runs/` and two small state files to the branch it runs on, so the log of the night is in the repository.
 - It does not decide a fix is correct. It runs your checks and reads the gate; a person still reads the diff.
 - It does not touch secrets, permissions or anything that changes behaviour. Triage drops those.
 

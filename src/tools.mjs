@@ -5,9 +5,10 @@ import { tmpdir } from "node:os";
 import { tool } from "@future-agi/omega-core";
 import { cfg, fixtureMode } from "./config.mjs";
 import { ensureState, log, runsDir } from "./log.mjs";
-import { fetchIssues, gateStatus } from "./sonar.mjs";
+import { analysisRevision, fetchIssues, gateStatus } from "./sonar.mjs";
 import { closePullRequest, countOpenPullRequests, findOpenPullRequest, git, markReady, openPullRequest, pushBranch } from "./github.mjs";
 import { pickKeys } from "./queue.mjs";
+import { allowed, reason as ruleReason } from "./rules.mjs";
 
 export const paths = {
   issues: () => join(ensureState(), "issues.json"),
@@ -81,8 +82,16 @@ export function createTools() {
     inputSchema: { keys: "string" },
     execute: async ({ keys }) => {
       const all = readJson(paths.issues(), []);
-      const wanted = pickKeys(keys, all.map((i) => i.key));
-      const picked = wanted.length ? all.filter((i) => wanted.includes(i.key)) : all;
+      const results = readJson(paths.results(), {}) ?? {};
+      // Anything the crew will not touch is refused here, by rule name, with a reason.
+      const refusals = all.filter((i) => !allowed(i.rule));
+      for (const issue of refusals) {
+        results[issue.key] = { ...(results[issue.key] ?? {}), pr: null, reason: ruleReason(issue.rule) };
+      }
+      writeJson(paths.results(), results);
+      const eligible = all.filter((i) => allowed(i.rule));
+      const wanted = pickKeys(keys, eligible.map((i) => i.key));
+      const picked = eligible.filter((i) => wanted.includes(i.key));
       // Automatic analysis only covers the five most recently active pull requests,
       // so the crew keeps at most two open at a time.
       const open = await countOpenPullRequests();
@@ -90,7 +99,7 @@ export function createTools() {
       const chosen = room === 0 ? [] : picked.slice(0, Math.min(cfg.maxIssues, room));
       if (room === 0) log(`queue: ${open} pull requests already open, nothing new tonight`);
       writeJson(paths.queue(), chosen);
-      log(`queue: ${chosen.map((i) => i.key).join(", ") || "empty"}`);
+      log(`queue: ${chosen.map((i) => `${i.key} ${i.rule}`).join(", ") || "empty"}, refused ${refusals.length} issue(s) by rule`);
       return { count: chosen.length, keys: chosen.map((i) => i.key) };
     },
   });
@@ -195,15 +204,26 @@ export function createTools() {
         log(`pr ${key}: ${opened.reason ?? "no pull request"}`);
         return { key, opened: false, reason: opened.reason };
       }
+      // The verdict has to belong to the commit that is on the branch now, so the
+      // analysed revision is compared with the head SHA before anything is called ready.
+      const headSha = git(["rev-parse", "HEAD"], worktree);
       let current = await gateStatus({ pullRequest: opened.number });
-      for (let i = 0; i < 24 && current.status === "UNKNOWN"; i++) {
+      let analysed = await analysisRevision({ pullRequest: opened.number });
+      for (let i = 0; i < 24 && (current.status === "UNKNOWN" || analysed !== headSha); i++) {
         await new Promise((r) => setTimeout(r, 10_000));
         current = await gateStatus({ pullRequest: opened.number });
+        analysed = await analysisRevision({ pullRequest: opened.number });
+      }
+      if (analysed !== headSha) {
+        log(`pr ${key}: gate ${current.status} but the analysis is for ${String(analysed).slice(0, 8)}, not the head ${headSha.slice(0, 8)}; held`);
+        results[key] = { ...(results[key] ?? {}), branch, pushed, pr: null, gate: current.status, reason: `analysis behind head` };
+        writeJson(paths.results(), results);
+        return { key, opened: false, url: opened.url, gate: current.status };
       }
       if (current.status === "OK") {
         await markReady(opened.nodeId);
         log(`pr ${key}: gate ${current.status}, ready for review ${opened.url}`);
-        results[key] = { ...(results[key] ?? {}), branch, pushed, pr: opened.url, gate: current.status, reason: null };
+        results[key] = { ...(results[key] ?? {}), branch, pushed, pr: opened.url, gate: current.status, sha: headSha, reason: null };
         writeJson(paths.results(), results);
         return { key, opened: true, url: opened.url, gate: current.status };
       }

@@ -18,6 +18,12 @@ export function git(args, cwd) {
 // line, so it never lands in .git/config or in a process listing.
 export function pushBranch(branch, cwd) {
   if (!cfg.githubToken) return false;
+  // On Actions the checkout already holds the token in the remote's config, and
+  // adding a second Authorization header makes GitHub reject the push.
+  if (process.env.GITHUB_ACTIONS === "true") {
+    execFileSync("git", ["push", "--force-with-lease", "-u", "origin", branch], { cwd, stdio: "pipe" });
+    return true;
+  }
   const basic = Buffer.from(`x-access-token:${cfg.githubToken}`).toString("base64");
   execFileSync("git", ["push", "--force-with-lease", "-u", "origin", branch], {
     cwd,

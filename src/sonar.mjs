@@ -31,6 +31,19 @@ export async function fetchIssues({ pageSize = 50 } = {}) {
 
 // A pull request is analysed as a pull request, not as a branch: the gate for it
 // is read with the pullRequest parameter, or SonarQube says the branch does not exist.
+// The revision SonarQube last analysed for a pull request. A gate that is OK for
+// an older commit says nothing about the change now on the branch.
+export async function analysisRevision({ pullRequest }) {
+  const url = new URL("/api/project_analyses/search", cfg.sonarHost);
+  url.searchParams.set("project", cfg.sonarProject);
+  url.searchParams.set("pullRequest", String(pullRequest));
+  url.searchParams.set("ps", "1");
+  const res = await fetch(url, { headers: headers() });
+  if (!res.ok) return null;
+  const body = await res.json();
+  return body.analyses?.[0]?.revision ?? null;
+}
+
 export async function gateStatus({ branch = "main", pullRequest = null } = {}) {
   const url = new URL("/api/qualitygates/project_status", cfg.sonarHost);
   url.searchParams.set("projectKey", cfg.sonarProject);

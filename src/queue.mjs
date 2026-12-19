@@ -1,5 +1,7 @@
 // Triage answers in prose more often than in bare JSON, so the queue parser
 // accepts both and keeps only keys that are in the issue list.
+// Fail closed: a model answer that names nothing usable queues nothing. An empty
+// night is a valid night; the backlog is never a fallback.
 export function pickKeys(text, known) {
   const allowed = new Set(known);
   const raw = String(text ?? "");
