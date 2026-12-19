@@ -9,6 +9,7 @@ import { git, openPullRequest, pushBranch } from "./github.mjs";
 import { pickKeys } from "./queue.mjs";
 
 export const paths = {
+  issues: () => join(ensureState(), "issues.json"),
   queue: () => join(ensureState(), "queue.json"),
   results: () => join(ensureState(), "results.json"),
   work: (key) => join(ensureState(), "work", key),
@@ -65,6 +66,7 @@ export function createTools() {
     execute: async () => {
       const live = await fetchIssues();
       const issues = live ?? readJson(join(process.cwd(), "fixtures", "issues.json"), []);
+      writeJson(paths.issues(), issues);
       log(`collect: ${issues.length} open issues (${live ? "sonarqube" : "fixture"})`);
       return { issues };
     },
@@ -75,8 +77,8 @@ export function createTools() {
     description: "Save the issues this run will work on, in order.",
     inputSchema: { keys: "string" },
     execute: ({ keys }) => {
-      const all = readJson(join(process.cwd(), "fixtures", "issues.json"), []);
-      const wanted = pickKeys(keys);
+      const all = readJson(paths.issues(), []);
+      const wanted = pickKeys(keys, all.map((i) => i.key));
       const picked = wanted.length ? all.filter((i) => wanted.includes(i.key)) : all;
       const chosen = picked.slice(0, cfg.maxIssues);
       writeJson(paths.queue(), chosen);
@@ -118,6 +120,17 @@ export function createTools() {
     },
   });
 
+  const push = tool({
+    name: "push_branch",
+    description: "Push the branch so SonarQube can analyse it before the gate is read.",
+    inputSchema: { key: "string", branch: "string" },
+    execute: ({ key, branch }) => {
+      const pushed = pushBranch(branch, paths.work(key));
+      log(`push ${key}: ${pushed ? "branch " + branch + " is on the remote" : "no token, kept local"}`);
+      return { key, branch, pushed };
+    },
+  });
+
   const verify = tool({
     name: "verify_issue",
     description: "Run the checks and read the quality gate for the branch.",
@@ -126,7 +139,13 @@ export function createTools() {
       const worktree = paths.work(key);
       const checks = spawnSync("sh", ["-c", cfg.checkCommand], { cwd: worktree, encoding: "utf8", timeout: 20 * 60 * 1000 });
       const checksOk = checks.status === 0;
-      const gate = await gateStatus({ branch });
+      // Automatic analysis picks the branch up within a minute or two; wait for
+      // its result rather than calling an unanalysed branch a failure.
+      let gate = await gateStatus({ branch });
+      for (let i = 0; i < 18 && gate.status === "UNKNOWN"; i++) {
+        await new Promise((r) => setTimeout(r, 10_000));
+        gate = await gateStatus({ branch });
+      }
       log(`verify ${key}: checks ${checksOk ? "green" : "red"}, gate ${gate.status}`);
       return { key, branch, checksOk, gate: gate.status, conditions: gate.conditions };
     },
@@ -180,5 +199,5 @@ export function createTools() {
     },
   });
 
-  return [collect, queue, fix, verify, pr, report];
+  return [collect, queue, fix, push, verify, pr, report];
 }

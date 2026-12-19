@@ -52,6 +52,7 @@ export function issueWorkflow(model) {
     steps: [
       inputStep(),
       toolStep("fix", "fix_issue", { arguments: { key: "{{input.key}}" } }),
+      toolStep("push", "push_branch", { arguments: { key: "{{input.key}}", branch: "{{nodes.fix.content.branch}}" } }),
       toolStep("verify", "verify_issue", {
         arguments: { key: "{{input.key}}", branch: "{{nodes.fix.content.branch}}" },
       }),

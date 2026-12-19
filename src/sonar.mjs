@@ -1,15 +1,19 @@
 import { cfg } from "./config.mjs";
 
-const auth = () => ({ authorization: `Basic ${Buffer.from(`${cfg.sonarToken}:`).toString("base64")}` });
+// The public API answers without a token; send no Authorization header at all
+// rather than an empty one, which a 401 would follow.
+const headers = () => (cfg.sonarToken
+  ? { authorization: `Basic ${Buffer.from(`${cfg.sonarToken}:`).toString("base64")}` }
+  : {});
 
 export async function fetchIssues({ pageSize = 50 } = {}) {
-  if (!cfg.sonarToken) return null;
+
   const url = new URL("/api/issues/search", cfg.sonarHost);
   url.searchParams.set("componentKeys", cfg.sonarProject);
   url.searchParams.set("statuses", "OPEN,CONFIRMED");
   url.searchParams.set("types", "CODE_SMELL,BUG,VULNERABILITY");
   url.searchParams.set("ps", String(pageSize));
-  const res = await fetch(url, { headers: auth() });
+  const res = await fetch(url, { headers: headers() });
   if (!res.ok) throw new Error(`sonar issues ${res.status}: ${(await res.text()).slice(0, 200)}`);
   const body = await res.json();
   return (body.issues ?? []).map((i) => ({
@@ -24,15 +28,11 @@ export async function fetchIssues({ pageSize = 50 } = {}) {
 }
 
 export async function gateStatus({ branch = "main" } = {}) {
-  if (!cfg.sonarToken) {
-    // Offline path used by scripts/demo-crash.mjs. A real run reads the gate from SonarQube.
-    if (process.env.CREW_FAKE_GATE) return { status: process.env.CREW_FAKE_GATE, conditions: [] };
-    return { status: "UNKNOWN", conditions: [], reason: "no SONAR_TOKEN" };
-  }
+  if (process.env.CREW_FAKE_GATE) return { status: process.env.CREW_FAKE_GATE, conditions: [] };
   const url = new URL("/api/qualitygates/project_status", cfg.sonarHost);
   url.searchParams.set("projectKey", cfg.sonarProject);
   url.searchParams.set("branch", branch);
-  const res = await fetch(url, { headers: auth() });
+  const res = await fetch(url, { headers: headers() });
   if (!res.ok) return { status: "UNKNOWN", conditions: [], reason: `sonar gate ${res.status}` };
   const body = await res.json();
   return {
