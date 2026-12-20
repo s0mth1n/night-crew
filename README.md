@@ -104,7 +104,7 @@ The night for this submission is Actions run [50557644685](https://github.com/s0
 What the logs show:
 
 - **First cycle, 00:09:39Z to 00:10:52Z.** 22 open issues collected, 12 refused by rule, 2 queued. Tirion wrote a fix for each in its own worktree, the checks passed, and SonarQube's gate came back ERROR on both branches, so pull requests #19 and #20 were closed with that result. Nothing this run produced passed the gate.
-- **Second job, first cycle 03:11:05Z to 03:11:15Z.** 10 open issues collected, 1 queued, a fix written and then held when the checks came back red: the verifier ran them in a fresh worktree that had no `node_modules`, which was fixed after this run in `a9857257`.
+- **Second job, first cycle 03:11:05Z to 03:11:15Z.** 10 open issues collected, 1 queued, a fix written and then held when the checks came back red in the verifier's fresh worktree. Sharing the checkout's `node_modules` with the worktree (`a9857257`) did not make them pass in a later run, so that defect is still open.
 - **After its first cycle each job logged no further cycle**, though both jobs stayed up for their full three hours. That is a defect in this run, not a quiet night: the loop is meant to run the crew every 20 minutes.
 
 The backlog held two issues the crew was allowed to touch, so the night is two fixes and two closed pull requests, not a queue drained. What the run does show is the shape: six hours of unattended job time, every action timestamped in `runs/`, and nothing merged without the gate.
