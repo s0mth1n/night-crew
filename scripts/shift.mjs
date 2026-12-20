@@ -11,25 +11,29 @@ import { ensureState, log } from "../src/log.mjs";
 const CHILD_ENV = { PATH: "/usr/bin:/bin", HOME: homedir() };
 const GIT_ENV = { ...CHILD_ENV, GIT_AUTHOR_NAME: "B Srinivas Reddy", GIT_AUTHOR_EMAIL: "sriniv4sreddy@users.noreply.github.com", GIT_COMMITTER_NAME: "B Srinivas Reddy", GIT_COMMITTER_EMAIL: "sriniv4sreddy@users.noreply.github.com" };
 
-// The crew's own child gets the project and the token by name, not the whole environment.
-const CREW_ENV = {
-  ...CHILD_ENV,
-  CREW_DATA: process.env.CREW_DATA ?? "",
-  MODEL: process.env.MODEL ?? "",
-  MODEL_BASE_URL: process.env.MODEL_BASE_URL ?? "",
-  MODEL_ID: process.env.MODEL_ID ?? "",
-  MODEL_API_KEY: process.env.MODEL_API_KEY ?? "",
-  SONAR_TOKEN: process.env.SONAR_TOKEN ?? "",
-  SONAR_PROJECT_KEY: process.env.SONAR_PROJECT_KEY ?? "",
-  SONAR_ORG: process.env.SONAR_ORG ?? "",
-  SONAR_HOST_URL: process.env.SONAR_HOST_URL ?? "",
-  GITHUB_REPOSITORY: process.env.GITHUB_REPOSITORY ?? "",
-  GITHUB_TOKEN: process.env.GITHUB_TOKEN ?? "",
-  CREW_PUSH_TOKEN: process.env.CREW_PUSH_TOKEN ?? "",
-  GITHUB_RUN_ID: process.env.GITHUB_RUN_ID ?? "",
-  GITHUB_JOB: process.env.GITHUB_JOB ?? "",
-  TIRION_BIN: process.env.TIRION_BIN ?? "tirion",
-};
+// The crew's own child gets the variables it needs by name, not the whole
+// environment. A variable that is not set is left out, so the defaults in
+// src/config.mjs still apply.
+const CREW_ENV = Object.fromEntries(
+  Object.entries({
+    ...CHILD_ENV,
+    CREW_DATA: process.env.CREW_DATA,
+    MODEL: process.env.MODEL,
+    MODEL_BASE_URL: process.env.MODEL_BASE_URL,
+    MODEL_ID: process.env.MODEL_ID,
+    MODEL_API_KEY: process.env.MODEL_API_KEY,
+    SONAR_TOKEN: process.env.SONAR_TOKEN,
+    SONAR_PROJECT_KEY: process.env.SONAR_PROJECT_KEY,
+    SONAR_ORG: process.env.SONAR_ORG,
+    SONAR_HOST_URL: process.env.SONAR_HOST_URL,
+    GITHUB_REPOSITORY: process.env.GITHUB_REPOSITORY,
+    GITHUB_TOKEN: process.env.GITHUB_TOKEN,
+    CREW_PUSH_TOKEN: process.env.CREW_PUSH_TOKEN,
+    GITHUB_RUN_ID: process.env.GITHUB_RUN_ID,
+    GITHUB_JOB: process.env.GITHUB_JOB,
+    TIRION_BIN: process.env.TIRION_BIN,
+  }).filter(([, value]) => value !== undefined),
+);
 
 const argHours = Number(process.argv[process.argv.indexOf("--hours") + 1] ?? 3);
 const intervalMinutes = Number(process.env.SHIFT_INTERVAL_MINUTES ?? 20);
