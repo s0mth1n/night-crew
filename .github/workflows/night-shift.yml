@@ -48,8 +48,7 @@ jobs:
           git add -A runs
           git add -f .nightshift/schedule.json .nightshift/results.json 2>/dev/null || true
           git diff --quiet --cached || git commit -m "Night shift: first half"
-          git pull --rebase --autostash
-          git push
+          git push origin HEAD:refs/heads/night-crew/state
   second-half:
     needs: first-half
     if: always()
@@ -58,7 +57,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.ref_name }}
+          ref: night-crew/state
       - uses: actions/setup-node@v4
         with:
           node-version: "22.18"
@@ -92,5 +91,4 @@ jobs:
           git add -A runs
           git add -f .nightshift/schedule.json .nightshift/results.json 2>/dev/null || true
           git diff --quiet --cached || git commit -m "Night shift: second half"
-          git pull --rebase --autostash
-          git push
+          git push origin HEAD:refs/heads/night-crew/state
