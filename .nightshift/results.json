@@ -1,1 +1,14 @@
-{}
+{
+  "AaKSIFjvuEQoGrBC_RKq": {
+    "pr": null,
+    "reason": "rule javascript:S4036 is not on the crew's allowlist"
+  },
+  "AaKMZBZaS6vKHFKCUhNI": {
+    "branch": "night/aakmzbzas6vkhfkcuhni",
+    "pushed": true,
+    "pr": "https://github.com/s0mth1n/night-crew/pull/24",
+    "gate": "OK",
+    "sha": "009c5e0c091d8075775002f9bafea213468289bb",
+    "reason": null
+  }
+}
