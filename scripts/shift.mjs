@@ -91,10 +91,18 @@ while (now() < new Date(schedule.windowEnd).getTime()) {
       const pushed = gitStep("push state", ["push", "origin", "HEAD:refs/heads/night-crew/state"]);
       if (!pushed.ok) {
         const fetched = gitStep("fetch state", ["fetch", "origin", "night-crew/state"]);
-        if (fetched.ok && gitStep("rebase state", ["rebase", "FETCH_HEAD"]).ok) {
+        // The checkout is not clean: npm install can rewrite package-lock.json, and
+        // the crew leaves files behind, so a plain rebase refuses to start with
+        // "cannot rebase: You have unstaged changes" and the night's log never
+        // reaches the branch. Autostash carries those changes across the rebase.
+        if (fetched.ok && gitStep("rebase state", ["rebase", "--autostash", "FETCH_HEAD"]).ok) {
           gitStep("push state retry", ["push", "origin", "HEAD:refs/heads/night-crew/state"]);
         } else {
           gitStep("rebase abort", ["rebase", "--abort"]);
+          // A log branch only needs the newest night's log: if the histories cannot
+          // be reconciled, the branch tip is replaced with this one rather than the
+          // night going unrecorded.
+          gitStep("push state force", ["push", "--force-with-lease", "origin", "HEAD:refs/heads/night-crew/state"]);
         }
       }
       log(`shift: run ${runs} committed to the branch`);
