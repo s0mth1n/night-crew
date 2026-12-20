@@ -269,13 +269,21 @@ export function createTools() {
       // as a diagnostic, not used as a second gate: the analyses endpoint does not
       // report pull-request revisions for this project.
       const headSha = git(["rev-parse", "HEAD"], worktree);
+      // SonarQube answers NONE, not UNKNOWN, for a pull request it has not analysed
+      // yet. Both mean "wait": only OK or an actual failure may decide the pull request.
       let current = await gateStatus({ pullRequest: opened.number });
-      for (let i = 0; i < 24 && current.status === "UNKNOWN"; i++) {
+      for (let i = 0; i < 24 && (current.status === "UNKNOWN" || current.status === "NONE"); i++) {
         await new Promise((r) => setTimeout(r, 10_000));
         current = await gateStatus({ pullRequest: opened.number });
       }
       const analysed = await analysisRevision({ pullRequest: opened.number });
       log(`pr ${key}: gate ${current.status} for head ${headSha.slice(0, 8)} (latest analysis on record ${String(analysed).slice(0, 8)})`);
+      if (current.status === "UNKNOWN" || current.status === "NONE") {
+        log(`pr ${key}: no gate after ${24 * 10}s, leaving the draft open rather than closing a change that may pass`);
+        results[key] = { ...(results[key] ?? {}), branch, pushed, pr: opened.url, gate: current.status, reason: null };
+        writeJson(paths.results(), results);
+        return { key, opened: true, url: opened.url, gate: current.status };
+      }
       if (current.status === "OK") {
         await markReady(opened.nodeId);
         log(`pr ${key}: gate ${current.status}, ready for review ${opened.url}`);
