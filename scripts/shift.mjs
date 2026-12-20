@@ -11,6 +11,26 @@ import { ensureState, log } from "../src/log.mjs";
 const CHILD_ENV = { PATH: "/usr/bin:/bin", HOME: homedir() };
 const GIT_ENV = { ...CHILD_ENV, GIT_AUTHOR_NAME: "B Srinivas Reddy", GIT_AUTHOR_EMAIL: "sriniv4sreddy@users.noreply.github.com", GIT_COMMITTER_NAME: "B Srinivas Reddy", GIT_COMMITTER_EMAIL: "sriniv4sreddy@users.noreply.github.com" };
 
+// The crew's own child needs the project and the token, not the whole environment.
+const CREW_ENV = {
+  ...CHILD_ENV,
+  CREW_DATA: process.env.CREW_DATA ?? "",
+  MODEL: process.env.MODEL ?? "",
+  MODEL_BASE_URL: process.env.MODEL_BASE_URL ?? "",
+  MODEL_ID: process.env.MODEL_ID ?? "",
+  MODEL_API_KEY: process.env.MODEL_API_KEY ?? "",
+  SONAR_TOKEN: process.env.SONAR_TOKEN ?? "",
+  SONAR_PROJECT_KEY: process.env.SONAR_PROJECT_KEY ?? "",
+  SONAR_ORG: process.env.SONAR_ORG ?? "",
+  SONAR_HOST_URL: process.env.SONAR_HOST_URL ?? "",
+  GITHUB_REPOSITORY: process.env.GITHUB_REPOSITORY ?? "",
+  GITHUB_TOKEN: process.env.GITHUB_TOKEN ?? "",
+  CREW_PUSH_TOKEN: process.env.CREW_PUSH_TOKEN ?? "",
+  GITHUB_RUN_ID: process.env.GITHUB_RUN_ID ?? "",
+  GITHUB_JOB: process.env.GITHUB_JOB ?? "",
+  TIRION_BIN: process.env.TIRION_BIN ?? "tirion",
+};
+
 const argHours = Number(process.argv[process.argv.indexOf("--hours") + 1] ?? 3);
 const intervalMinutes = Number(process.env.SHIFT_INTERVAL_MINUTES ?? 20);
 const scheduleFile = join(ensureState(), "schedule.json");
@@ -34,6 +54,12 @@ if (freshWindow) {
 }
 writeSchedule(schedule);
 log(`shift start: ${startedAt.toISOString()}, window ends ${schedule.windowEnd}, run every ${intervalMinutes} min`);
+// Without the Sonar token the crew would quietly work the fixtures against the
+// real repository, so a job that has no token stops instead.
+if (process.env.GITHUB_ACTIONS === "true" && !process.env.SONAR_TOKEN) {
+  log("shift: no SONAR_TOKEN in this job, refusing to run the crew against the fixtures");
+  process.exit(1);
+}
 
 let runs = 0;
 // A stop file in the repository is how a night is called off: the next cycle sees
@@ -48,7 +74,7 @@ while (now() < new Date(schedule.windowEnd).getTime()) {
   if (due) {
     const ranAt = new Date().toISOString();
     log(`shift: due-run ${ranAt}`);
-    const result = spawnSync(process.execPath, ["scripts/night.mjs"], { stdio: "inherit", env: { ...CHILD_ENV, CREW_DATA: process.env.CREW_DATA ?? "", MODEL: process.env.MODEL ?? "", SONAR_PROJECT_KEY: process.env.SONAR_PROJECT_KEY ?? "", GITHUB_REPOSITORY: process.env.GITHUB_REPOSITORY ?? "", GITHUB_TOKEN: process.env.GITHUB_TOKEN ?? "", CREW_PUSH_TOKEN: process.env.CREW_PUSH_TOKEN ?? "", GITHUB_RUN_ID: process.env.GITHUB_RUN_ID ?? "", GITHUB_JOB: process.env.GITHUB_JOB ?? "", TIRION_BIN: process.env.TIRION_BIN ?? "tirion" } });
+    const result = spawnSync(process.execPath, ["scripts/night.mjs"], { stdio: "inherit", env: CREW_ENV });
     schedule.lastRunAt = ranAt;
     writeSchedule(schedule);
     runs += 1;
