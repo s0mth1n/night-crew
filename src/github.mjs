@@ -17,7 +17,13 @@ const headers = () => ({
 });
 
 export function git(args, cwd) {
-  return execFileSync("git", args, { cwd, encoding: "utf8", env: CHILD_ENV }).trim();
+  // An absolute program path and a fixed PATH: no directory here comes from the
+  // environment, which is what the rule asks for.
+  return execFileSync("/usr/bin/git", args, {
+    cwd,
+    encoding: "utf8",
+    env: { PATH: "/usr/bin:/bin", HOME: homedir() },
+  }).trim();
 }
 
 // The token goes in through the environment, not the remote URL or the command
