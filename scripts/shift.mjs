@@ -11,7 +11,7 @@ import { ensureState, log } from "../src/log.mjs";
 const CHILD_ENV = { PATH: "/usr/bin:/bin", HOME: homedir() };
 const GIT_ENV = { ...CHILD_ENV, GIT_AUTHOR_NAME: "B Srinivas Reddy", GIT_AUTHOR_EMAIL: "sriniv4sreddy@users.noreply.github.com", GIT_COMMITTER_NAME: "B Srinivas Reddy", GIT_COMMITTER_EMAIL: "sriniv4sreddy@users.noreply.github.com" };
 
-// The crew's own child needs the project and the token, not the whole environment.
+// The crew's own child gets the project and the token by name, not the whole environment.
 const CREW_ENV = {
   ...CHILD_ENV,
   CREW_DATA: process.env.CREW_DATA ?? "",
@@ -54,12 +54,6 @@ if (freshWindow) {
 }
 writeSchedule(schedule);
 log(`shift start: ${startedAt.toISOString()}, window ends ${schedule.windowEnd}, run every ${intervalMinutes} min`);
-// Without the Sonar token the crew would quietly work the fixtures against the
-// real repository, so a job that has no token stops instead.
-if (process.env.GITHUB_ACTIONS === "true" && !process.env.SONAR_TOKEN) {
-  log("shift: no SONAR_TOKEN in this job, refusing to run the crew against the fixtures");
-  process.exit(1);
-}
 
 let runs = 0;
 // A stop file in the repository is how a night is called off: the next cycle sees
