@@ -1,0 +1,12 @@
+Script started on 2026-12-20 16:46:43+00:00 [COMMAND="sh capture/run.sh" <not executed on terminal>]
++ cat .github/capture-task.txt
++ tirion --prompt Add a test file, tests/config.test.mjs, for src/config.mjs. Use node:test and node:assert/strict, in the same style as tests/policy.test.mjs. Cover the defaults src/config.mjs sets when no environment variable is present (repo, sonarHost, tirionProvider, tirionModel, checkCommand, maxIssues, modelBaseUrl), and cover that an environment variable overrides a default: set process.env first, then import the module with a query string such as "../src/config.mjs?override" so the module is evaluated again. Do not change any file outside tests/. When you are done, run `npm test` and make sure every test passes. --mode build --access workspace --prompt-permission-mode fail-on-ask --build-provider-profile google --build-base-model gemini-3.5-flash-lite --max-output-tokens 8192 --result-file capture/tirion-result.json
+tirion: session sess_422dc2065ea69ba1
+tool: read_slice, tests/policy.test.mjs
+tool: read_slice, src/config.mjs
+tool: write_file, tests/config.test.mjs
+tool: shell, npm test
+I have added `tests/config.test.mjs` covering all default configuration values and environment variable overrides for `src/config.mjs`, following the style of `tests/policy.test.mjs`. All 26 tests (`npm test`) pass successfully.
+tirion: completed in 18s, 4 tool calls, 3 files, gemini-3.5-flash-lite, 51,203 input and 996 output tokens, $0.01, session sess_422dc2065ea69ba1
+
+Script done on 2026-12-20 16:47:02+00:00 [COMMAND_EXIT_CODE="0"]
