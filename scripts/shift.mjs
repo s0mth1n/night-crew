@@ -86,8 +86,17 @@ while (now() < new Date(schedule.windowEnd).getTime()) {
       gitStep("add state", ["add", "-f", ".nightshift/schedule.json", ".nightshift/results.json"]);
       gitStep("commit", ["commit", "-m", `Night shift: run ${runs} at ${ranAt}`]);
       // The night's log and state go to their own branch, so a night never
-      // depends on nobody touching main while it runs.
-      gitStep("push state", ["push", "origin", "HEAD:refs/heads/night-crew/state"]);
+      // depends on nobody touching main while it runs. A second job, or a stray
+      // one, can move that branch first: rebase onto it once and retry.
+      const pushed = gitStep("push state", ["push", "origin", "HEAD:refs/heads/night-crew/state"]);
+      if (!pushed.ok) {
+        const fetched = gitStep("fetch state", ["fetch", "origin", "night-crew/state"]);
+        if (fetched.ok && gitStep("rebase state", ["rebase", "FETCH_HEAD"]).ok) {
+          gitStep("push state retry", ["push", "origin", "HEAD:refs/heads/night-crew/state"]);
+        } else {
+          gitStep("rebase abort", ["rebase", "--abort"]);
+        }
+      }
       log(`shift: run ${runs} committed to the branch`);
     } catch (err) {
       log(`shift: could not commit run ${runs}: ${String(err?.message ?? err).slice(0, 160)}`);
