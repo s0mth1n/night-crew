@@ -5,6 +5,8 @@ export const ALLOWED = new Map([
   ["javascript:S1481", "remove an unused local variable"],
   ["javascript:S1854", "remove a useless assignment"],
   ["javascript:S3626", "remove a redundant jump"],
+  ["javascript:S4036", "run a command with a PATH of fixed, unwriteable directories"],
+  ["javascript:S6582", "use optional chaining instead of a chain of checks"],
   ["githubactions:S6505", "stop lifecycle scripts running during install"],
   ["githubactions:S6506", "require https on a download"],
   ["githubactions:S8233", "move write permissions from the workflow to the job"],
