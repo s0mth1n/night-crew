@@ -17,6 +17,7 @@ const GIT_ENV = { ...CHILD_ENV, GIT_AUTHOR_NAME: "B Srinivas Reddy", GIT_AUTHOR_
 const GIT_ENV_SAFE = { ...GIT_ENV, GIT_TERMINAL_PROMPT: "0", GIT_ASKPASS: "/bin/true", GCM_INTERACTIVE: "never" };
 const gitStep = (label, args) => {
   log(`shift: git ${label} start`);
+  process.stdout.write(`shift: git ${label} start\n`);
   try {
     execFileSync("/usr/bin/git", args, {
       stdio: "pipe",
@@ -26,10 +27,12 @@ const gitStep = (label, args) => {
       killSignal: "SIGKILL",
     });
     log(`shift: git ${label} ok`);
+    process.stdout.write(`shift: git ${label} ok\n`);
     return { ok: true };
   } catch (err) {
     const detail = String(err?.stderr ?? err?.message ?? err).replace(/\s+/g, " ").trim().slice(0, 300);
     log(`shift: git ${label} failed: ${detail || "no output"}`);
+    process.stdout.write(`shift: git ${label} failed: ${detail || "no output"}\n`);
     return { ok: false, detail };
   }
 };
