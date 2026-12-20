@@ -63,3 +63,7 @@
 2026-12-20T07:22:50.118Z [run 50590667260/second-half] checkpoint report: superstep 3 done [input, report, save, saved] next []
 2026-12-20T07:22:50.118Z [run 50590667260/second-half] run end: succeeded, 2 issue(s) held without a pull request
 2026-12-20T07:22:50.138Z [run 50590667260/second-half] shift: run 3 finished with exit 1
+2026-12-20T07:22:51.496Z [run 50590667260/second-half] shift: run 3 committed to the branch
+2026-12-20T07:23:51.556Z [run 50590667260/second-half] shift: stop file found, ending this shift
+2026-12-20T07:23:51.556Z [run 50590667260/second-half] shift: no tirion sessions to export (ENOENT: no such file or directory, open '/home/runner/work/night-crew/night-crew)
+2026-12-20T07:23:51.556Z [run 50590667260/second-half] shift end: 2026-12-20T07:23:51.556Z, 3 runs in this window
