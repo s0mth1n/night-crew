@@ -1,0 +1,21 @@
+2026-12-20T06:32:27.931Z [run 50590667260/second-half] shift start: 2026-12-20T06:32:27.930Z, window ends 2026-12-20T09:14:38.066Z, run every 20 min
+2026-12-20T06:42:28.385Z [run 50590667260/second-half] shift: due-run 2026-12-20T06:42:28.385Z
+2026-12-20T06:42:29.233Z [run 50590667260/second-half] run start for s0mth1n/night-crew
+2026-12-20T06:42:29.244Z [run 50590667260/second-half] checkpoint pick: superstep 0 done [input] next [collect]
+2026-12-20T06:42:29.754Z [run 50590667260/second-half] collect: 11 open issues (sonarqube)
+2026-12-20T06:42:29.758Z [run 50590667260/second-half] checkpoint pick: superstep 1 done [input, collect] next [triage]
+2026-12-20T06:42:30.631Z [run 50590667260/second-half] checkpoint pick: superstep 2 done [input, collect, triage] next [queue]
+2026-12-20T06:42:30.875Z [run 50590667260/second-half] queue: AaKMZBZaS6vKHFKCUhNI githubactions:S8482, refused 1 issue(s) by rule
+2026-12-20T06:42:30.878Z [run 50590667260/second-half] checkpoint pick: superstep 3 done [input, collect, triage, queue] next [picked]
+2026-12-20T06:42:30.878Z [run 50590667260/second-half] checkpoint pick: superstep 4 done [input, collect, triage, queue, picked] next []
+2026-12-20T06:42:30.879Z [run 50590667260/second-half] checkpoint pick: superstep 4 done [input, collect, triage, queue, picked] next []
+2026-12-20T06:42:30.880Z [run 50590667260/second-half] picked: {"count":1,"keys":["AaKMZBZaS6vKHFKCUhNI"]}
+2026-12-20T06:42:30.880Z [run 50590667260/second-half] skip AaKMZBZaS6vKHFKCUhNI: already handled (gate CHECKS_FAILED)
+2026-12-20T06:42:30.882Z [run 50590667260/second-half] checkpoint report: superstep 0 done [input] next [report]
+2026-12-20T06:42:35.073Z [run 50590667260/second-half] checkpoint report: superstep 1 done [input, report] next [save]
+2026-12-20T06:42:35.077Z [run 50590667260/second-half] report: /home/runner/work/night-crew/night-crew/runs/report-2026-12-20.md
+2026-12-20T06:42:35.079Z [run 50590667260/second-half] checkpoint report: superstep 2 done [input, report, save] next [saved]
+2026-12-20T06:42:35.080Z [run 50590667260/second-half] checkpoint report: superstep 3 done [input, report, save, saved] next []
+2026-12-20T06:42:35.080Z [run 50590667260/second-half] checkpoint report: superstep 3 done [input, report, save, saved] next []
+2026-12-20T06:42:35.081Z [run 50590667260/second-half] run end: succeeded, 2 issue(s) held without a pull request
+2026-12-20T06:42:35.099Z [run 50590667260/second-half] shift: run 1 finished with exit 1

@@ -3,5 +3,9 @@
     "branch": "night/aakmzbzas6vkhfkcuhni",
     "pr": null,
     "reason": "gate CHECKS_FAILED"
+  },
+  "AaKSIFjvuEQoGrBC_RKq": {
+    "pr": null,
+    "reason": "rule javascript:S4036 is not on the crew's allowlist"
   }
 }
