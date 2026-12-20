@@ -119,10 +119,11 @@ The workflow commits `runs/` to the `night-crew/state` branch, so a night that r
 
 ## Other AI tools used
 
-- Tirion (Sonar) wrote every code change the crew proposes.
+- Tirion (Sonar) writes every code change the crew proposes. Every pull request the crew opens is Tirion's work: the crew hands it one issue, it writes the diff in a git worktree, and the crew opens the pull request only when the checks and the SonarQube gate pass on that branch.
 - Omega (Future AGI) runs the agents, the workflow, the checkpoints and the resume.
 - Gemini 3.5 Flash-Lite, free tier, through a small shim in `src/shim.mjs`. This is a known Omega bug, not a design choice: 1.5.0 sends `prompt_cache_key` on chat-completions requests and Gemini's OpenAI-compatible endpoint rejects unknown fields with a 400. The fix merged upstream after the 1.5.0 tag, so a 1.5.0 install still needs the shim.
 - Claude Code wrote the first version of this repository's scaffolding, before the crew was switched on.
+- The code that Tirion did not write was written directly by Claude, Anthropic's assistant, working for the project owner: `src/policy.mjs` and `src/report.mjs` with their tests, the git and state handling in `scripts/shift.mjs`, the workflow's install and PATH steps, and this README. It is listed here rather than left implied, because the crew's pull requests are Tirion's work and these are not.
 
 ## What it does not do
 
