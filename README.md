@@ -58,7 +58,7 @@ kill -9 %1                        # pull the plug
 node scripts/night.mjs            # it carries on from the last saved step
 ```
 
-Checkpoints live in `.nightshift/checkpoint-<phase>.json`, written to a temp file and renamed, so a kill mid-write leaves the previous one intact. They are private to the machine and kept out of git. What the shift commits is `runs/` plus `.nightshift/schedule.json` and `.nightshift/results.json`, which is what lets the second job continue the first one's night.
+Checkpoints live in `.nightshift/checkpoint-<phase>.json`, written to a temp file and renamed, so a kill mid-write leaves the previous one intact. They are private to the machine and kept out of git. What the shift commits is `runs/` plus `.nightshift/schedule.json` and `.nightshift/results.json`, and it pushes them to a branch of their own, `night-crew/state`, which the second job checks out. That is what lets the second job continue the first one's night, and it is why a night never touches `main`.
 
 ## Built with Tirion
 
@@ -122,7 +122,7 @@ The backlog held two issues the crew was allowed to touch, so the night is two f
 
 ## What it does not do
 
-- It does not push code to the default branch. Everything goes through a pull request. The workflow does commit `runs/` and two small state files to the branch it runs on, so the log of the night is in the repository.
+- It does not push code to the default branch. Everything goes through a pull request. The workflow does commit `runs/` and two small state files to the `night-crew/state` branch, so the log of the night is in the repository without touching `main`.
 - It does not decide a fix is correct. It runs your checks and reads the gate; a person still reads the diff.
 - It does not touch secrets, permissions or anything that changes behaviour. Triage drops those.
 
