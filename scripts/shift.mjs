@@ -85,12 +85,9 @@ while (now() < new Date(schedule.windowEnd).getTime()) {
       gitStep("add runs", ["add", "-A", "runs"]);
       gitStep("add state", ["add", "-f", ".nightshift/schedule.json", ".nightshift/results.json"]);
       gitStep("commit", ["commit", "-m", `Night shift: run ${runs} at ${ranAt}`]);
-      const pull = gitStep("pull", ["pull", "--rebase", "--autostash"]);
-      if (pull.ok) {
-        gitStep("push", ["push"]);
-      } else {
-        gitStep("rebase abort", ["rebase", "--abort"]);
-      }
+      // The night's log and state go to their own branch, so a night never
+      // depends on nobody touching main while it runs.
+      gitStep("push state", ["push", "origin", "HEAD:refs/heads/night-crew/state"]);
       log(`shift: run ${runs} committed to the branch`);
     } catch (err) {
       log(`shift: could not commit run ${runs}: ${String(err?.message ?? err).slice(0, 160)}`);
