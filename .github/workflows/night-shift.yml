@@ -21,7 +21,10 @@ jobs:
       - name: Install
         run: |
           npm install
-          curl -fsSL https://raw.githubusercontent.com/tirioncode/tirion/main/install.sh | sh -s -- --no-app --no-shell-update
+          curl -fsSL https://raw.githubusercontent.com/tirioncode/tirion/main/install.sh -o install.sh
+          # TODO: Add verification for the downloaded install script (SonarQube githubactions:S8482)
+          sh install.sh -s -- --no-app --no-shell-update
+          rm install.sh
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
       - name: Sign Tirion in
         env:
