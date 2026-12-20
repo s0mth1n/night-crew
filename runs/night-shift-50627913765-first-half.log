@@ -36,3 +36,35 @@
 2026-12-20T12:56:17.637Z [run 50627913765/first-half] run end: succeeded, 1 issue(s) held without a pull request
 2026-12-20T12:56:17.670Z [run 50627913765/first-half] shift: run 1 finished with exit 1
 2026-12-20T12:56:17.671Z [run 50627913765/first-half] shift: git add runs start
+2026-12-20T12:56:17.677Z [run 50627913765/first-half] shift: git add runs ok
+2026-12-20T12:56:17.678Z [run 50627913765/first-half] shift: git add state start
+2026-12-20T12:56:17.681Z [run 50627913765/first-half] shift: git add state ok
+2026-12-20T12:56:17.681Z [run 50627913765/first-half] shift: git commit start
+2026-12-20T12:56:17.687Z [run 50627913765/first-half] shift: git commit ok
+2026-12-20T12:56:17.687Z [run 50627913765/first-half] shift: git push state start
+2026-12-20T12:56:18.067Z [run 50627913765/first-half] shift: git push state failed: To https://github.com/s0mth1n/night-crew ! [rejected] HEAD -> night-crew/state (fetch first) error: failed to push some refs to 'https://github.com/s0mth1n/night-crew' hint: Updates were rejected because the remote contains work that you do not hint: have locally. This is usually caused by another r
+2026-12-20T12:56:18.067Z [run 50627913765/first-half] shift: git push state force start
+2026-12-20T12:56:19.167Z [run 50627913765/first-half] shift: git push state force ok
+2026-12-20T12:56:19.167Z [run 50627913765/first-half] shift: run 1 committed to the branch
+2026-12-20T13:16:20.058Z [run 50627913765/first-half] shift: due-run 2026-12-20T13:16:20.058Z
+2026-12-20T13:16:21.404Z [run 50627913765/first-half] run start for s0mth1n/night-crew
+2026-12-20T13:16:21.405Z [run 50627913765/first-half] queue drained: 1 issue(s) handled, the next wake picks more
+2026-12-20T13:16:21.422Z [run 50627913765/first-half] checkpoint pick: superstep 0 done [input] next [collect]
+2026-12-20T13:16:21.959Z [run 50627913765/first-half] collect: 11 open issues (sonarqube)
+2026-12-20T13:16:21.965Z [run 50627913765/first-half] checkpoint pick: superstep 1 done [input, collect] next [triage]
+2026-12-20T13:16:22.627Z [run 50627913765/first-half] checkpoint pick: superstep 2 done [input, collect, triage] next [queue]
+2026-12-20T13:16:22.822Z [run 50627913765/first-half] queue: AaKMZBZaS6vKHFKCUhNI githubactions:S8482, refused 1 issue(s) by rule
+2026-12-20T13:16:22.826Z [run 50627913765/first-half] checkpoint pick: superstep 3 done [input, collect, triage, queue] next [picked]
+2026-12-20T13:16:22.826Z [run 50627913765/first-half] checkpoint pick: superstep 4 done [input, collect, triage, queue, picked] next []
+2026-12-20T13:16:22.827Z [run 50627913765/first-half] checkpoint pick: superstep 4 done [input, collect, triage, queue, picked] next []
+2026-12-20T13:16:22.828Z [run 50627913765/first-half] picked: {"count":1,"keys":["AaKMZBZaS6vKHFKCUhNI"]}
+2026-12-20T13:16:22.829Z [run 50627913765/first-half] skip AaKMZBZaS6vKHFKCUhNI: already handled (https://github.com/s0mth1n/night-crew/pull/24)
+2026-12-20T13:16:22.831Z [run 50627913765/first-half] checkpoint report: superstep 0 done [input] next [report]
+2026-12-20T13:16:23.521Z [run 50627913765/first-half] checkpoint report: superstep 1 done [input, report] next [save]
+2026-12-20T13:16:23.526Z [run 50627913765/first-half] report: runs/report-2026-12-20.md
+2026-12-20T13:16:23.528Z [run 50627913765/first-half] checkpoint report: superstep 2 done [input, report, save] next [saved]
+2026-12-20T13:16:23.529Z [run 50627913765/first-half] checkpoint report: superstep 3 done [input, report, save, saved] next []
+2026-12-20T13:16:23.530Z [run 50627913765/first-half] checkpoint report: superstep 3 done [input, report, save, saved] next []
+2026-12-20T13:16:23.530Z [run 50627913765/first-half] run end: succeeded, 1 issue(s) held without a pull request
+2026-12-20T13:16:23.560Z [run 50627913765/first-half] shift: run 2 finished with exit 1
+2026-12-20T13:16:23.560Z [run 50627913765/first-half] shift: git add runs start
