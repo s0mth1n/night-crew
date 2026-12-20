@@ -1,7 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
-import { tmpdir } from "node:os";
+import { homedir, tmpdir } from "node:os";
 import { tool } from "@future-agi/omega-core";
 import { cfg, fixtureMode } from "./config.mjs";
 import { ensureState, log, runsDir } from "./log.mjs";
@@ -49,6 +49,11 @@ export function tirionSession(issueKey) {
   return id;
 }
 
+// A child gets a fixed PATH and the few variables it needs, never the whole
+// environment: PATH built from the parent's is a security finding (S4036).
+const FIXED_PATH = "/usr/bin:/bin";
+const tirionBin = () => (cfg.tirionBin.includes("/") ? cfg.tirionBin : join(homedir(), ".local", "bin", cfg.tirionBin));
+
 function runTirion(issue, cwd) {
   const promptLog = join(runsDir, `tirion-${issue.key}.log`);
   mkdirSync(runsDir, { recursive: true });
@@ -66,7 +71,7 @@ function runTirion(issue, cwd) {
   const sessionId = tirionSession(issue.key);
   const resultFile = join(runsDir, `tirion-${issue.key}.json`);
   const res = spawnSync(
-    cfg.tirionBin,
+    tirionBin(),
     [
       "--prompt", issuePrompt(issue),
       "--mode", "build",
@@ -84,7 +89,11 @@ function runTirion(issue, cwd) {
       encoding: "utf8",
       timeout: 8 * 60 * 1000,
       killSignal: "SIGKILL",
-      env: { ...process.env, TIRION_SESSION_COST_CAP_USD: process.env.TIRION_SESSION_COST_CAP_USD ?? "2" },
+      env: {
+        PATH: FIXED_PATH,
+        HOME: homedir(),
+        TIRION_SESSION_COST_CAP_USD: process.env.TIRION_SESSION_COST_CAP_USD ?? "2",
+      },
     },
   );
   const outcome = readJson(resultFile, null);
@@ -211,7 +220,12 @@ export function createTools() {
     inputSchema: { key: "string", branch: "string" },
     execute: async ({ key, branch }) => {
       const worktree = paths.work(key);
-      const checks = spawnSync("sh", ["-c", cfg.checkCommand], { cwd: worktree, encoding: "utf8", timeout: 20 * 60 * 1000 });
+      const checks = spawnSync("sh", ["-c", cfg.checkCommand], {
+        cwd: worktree,
+        encoding: "utf8",
+        timeout: 20 * 60 * 1000,
+        env: { PATH: FIXED_PATH, HOME: homedir() },
+      });
       const checksOk = checks.status === 0;
       log(`verify ${key}: checks ${checksOk ? "green" : "red"}`);
       return { key, branch, checksOk, gate: checksOk ? "PENDING" : "CHECKS_FAILED" };
