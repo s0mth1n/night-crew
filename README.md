@@ -109,6 +109,10 @@ What the logs show:
 
 The backlog held two issues the crew was allowed to touch, so the night is two fixes and two closed pull requests, not a queue drained. What the run does show is the shape: six hours of unattended job time, every action timestamped in `runs/`, and nothing merged without the gate.
 
+### Where a night's log lives
+
+The workflow commits `runs/` to the `night-crew/state` branch, so a night that ran after that change has its log in the repository. A night that ran before it does not: its log exists only in its Actions job page. Pull request #8 (`githubactions:S8233`, still open, quality gate passed on it) is one of those. It came from [run 13](https://github.com/s0mth1n/night-crew/actions/runs/50481907996): that run's first-half job log names the worktree branch `night/aakmzbzas6vkhfkcuhno` the pull request was opened from, and the commit on it is dated 11:39:06Z, inside the job's 11:29:49Z to 14:30:22Z window, which ended `success`. That log is the Actions job page, not a file in `runs/`.
+
 ## Morning report
 
 `runs/report-YYYY-MM-DD.md` is committed by the workflow, so the report in the repository is the report the crew wrote that night.
