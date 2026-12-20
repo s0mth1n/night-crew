@@ -28,6 +28,7 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: printf '%s' "$GEMINI_API_KEY" | tirion auth set google
       - name: Work the shift
+        if: hashFiles('.nightshift/STOP') == ''
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
@@ -42,6 +43,7 @@ jobs:
           node scripts/shift.mjs --hours 3
       - name: Keep the night
         if: always()
+        continue-on-error: true
         run: |
           git config user.name "B Srinivas Reddy"
           git config user.email "sriniv4sreddy@users.noreply.github.com"
@@ -51,7 +53,7 @@ jobs:
           git push origin HEAD:refs/heads/night-crew/state
   second-half:
     needs: first-half
-    if: always()
+    if: needs.first-half.result == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 200
     steps:
@@ -71,6 +73,7 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: printf '%s' "$GEMINI_API_KEY" | tirion auth set google
       - name: Work the second half of the shift
+        if: hashFiles('.nightshift/STOP') == ''
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
@@ -85,6 +88,7 @@ jobs:
           node scripts/shift.mjs --hours 3
       - name: Keep the night
         if: always()
+        continue-on-error: true
         run: |
           git config user.name "B Srinivas Reddy"
           git config user.email "sriniv4sreddy@users.noreply.github.com"
