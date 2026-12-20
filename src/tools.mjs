@@ -244,6 +244,9 @@ export function createTools() {
         `$ ${cfg.checkCommand}\nexit ${checks.status ?? "killed"}\n\n${checks.stdout ?? ""}${checks.stderr ?? ""}`,
       );
       const checksOk = checks.status === 0;
+      // A file only lands with the commit-back, so a red check also prints to the
+      // job log: that is where the reason is visible while the cycle is running.
+      if (!checksOk) process.stdout.write(`verify ${key}: check output\n${(checks.stdout ?? "") + (checks.stderr ?? "")}\n`);
       log(`verify ${key}: checks ${checksOk ? "green" : "red"}, output in runs/checks-${key}.log`);
       return { key, branch, checksOk, gate: checksOk ? "PENDING" : "CHECKS_FAILED" };
     },
