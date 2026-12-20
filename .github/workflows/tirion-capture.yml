@@ -1,0 +1,61 @@
+name: tirion capture
+
+# One recorded Tirion session, for the demo video. Nothing else runs from this
+# file: it fires only on a push to this branch, and the token's own push back to
+# the branch does not trigger it again.
+
+on:
+  push:
+    branches: [tirion-capture]
+
+permissions:
+  contents: write
+
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.18"
+      - name: Install
+        env:
+          TIRION_COMMIT: b946053fcb43271d49a7dc316d85addf8b53f1e5
+          TIRION_SHA256: 1ea60f9dd00cc6401eb2dc081fb68b575a24ca1bbd54aabc2fa09ffa2220700f
+        run: |
+          npm ci --ignore-scripts
+          curl -fsSL --proto '=https' --tlsv1.2 "https://raw.githubusercontent.com/tirioncode/tirion/${TIRION_COMMIT}/install.sh" -o install.sh
+          echo "${TIRION_SHA256}  install.sh" | sha256sum -c -
+          sh install.sh --no-app --no-shell-update
+          rm install.sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - name: Sign Tirion in
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          printf '%s' "$GEMINI_API_KEY" | tirion auth set google
+          tirion auth status | head -20
+      - name: Tirion writes the tests
+        continue-on-error: true
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TIRION_SESSION_COST_CAP_USD: "2"
+        run: |
+          mkdir -p capture
+          script -q -e -c "sh capture/run.sh" capture/tirion-session.typescript
+          echo "tirion exit: $?"
+      - name: The checks
+        if: always()
+        continue-on-error: true
+        run: |
+          npm test 2>&1 | tee capture/checks.log
+      - name: Keep the capture
+        if: always()
+        run: |
+          git config user.name "B Srinivas Reddy"
+          git config user.email "sriniv4sreddy@users.noreply.github.com"
+          git add -A capture tests
+          git diff --quiet --cached || git commit -m "capture: the Tirion session that wrote the config tests"
+          git push origin HEAD:tirion-capture
