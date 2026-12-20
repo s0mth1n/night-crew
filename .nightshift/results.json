@@ -10,5 +10,17 @@
     "gate": "OK",
     "sha": "009c5e0c091d8075775002f9bafea213468289bb",
     "reason": null
+  },
+  "AaKMZBZaS6vKHFKCUhNM": {
+    "pr": null,
+    "reason": "workflow failed"
+  },
+  "AaKMZBZaS6vKHFKCUhNG": {
+    "branch": "night/aakmzbzas6vkhfkcuhng",
+    "pushed": true,
+    "pr": "https://github.com/s0mth1n/night-crew/pull/2",
+    "gate": "OK",
+    "sha": "ab248a3df637411a6d10b2a65612128fd6ba8586",
+    "reason": null
   }
 }

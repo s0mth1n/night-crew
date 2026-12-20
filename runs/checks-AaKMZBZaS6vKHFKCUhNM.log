@@ -1,0 +1,77 @@
+$ npm test
+exit 0
+
+
+> night-crew@0.1.0 test
+> node --test tests/*.test.mjs
+
+TAP version 13
+# Subtest: reads a plain JSON array
+ok 1 - reads a plain JSON array
+  ---
+  duration_ms: 1.353275
+  type: 'test'
+  ...
+# Subtest: reads a JSON array wrapped in prose
+ok 2 - reads a JSON array wrapped in prose
+  ---
+  duration_ms: 0.194694
+  type: 'test'
+  ...
+# Subtest: falls back to the issue keys it can see
+ok 3 - falls back to the issue keys it can see
+  ---
+  duration_ms: 0.213929
+  type: 'test'
+  ...
+# Subtest: drops keys it does not recognise
+ok 4 - drops keys it does not recognise
+  ---
+  duration_ms: 0.168665
+  type: 'test'
+  ...
+# Subtest: an empty answer queues nothing
+ok 5 - an empty answer queues nothing
+  ---
+  duration_ms: 0.154528
+  type: 'test'
+  ...
+# Subtest: an unparseable answer queues nothing
+ok 6 - an unparseable answer queues nothing
+  ---
+  duration_ms: 0.14416
+  type: 'test'
+  ...
+# Subtest: a hallucinated key queues nothing
+ok 7 - a hallucinated key queues nothing
+  ---
+  duration_ms: 0.197699
+  type: 'test'
+  ...
+# Subtest: a checkpoint is written and read back
+ok 8 - a checkpoint is written and read back
+  ---
+  duration_ms: 2.954545
+  type: 'test'
+  ...
+# Subtest: events other than a checkpoint are ignored
+ok 9 - events other than a checkpoint are ignored
+  ---
+  duration_ms: 0.28412
+  type: 'test'
+  ...
+# Subtest: each phase keeps its own file
+ok 10 - each phase keeps its own file
+  ---
+  duration_ms: 0.85739
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 65.353598

@@ -158,3 +158,62 @@
 2026-12-20T14:16:47.662Z [run 50627913765/first-half] run end: succeeded, 1 issue(s) held without a pull request
 2026-12-20T14:16:47.697Z [run 50627913765/first-half] shift: run 5 finished with exit 1
 2026-12-20T14:16:47.697Z [run 50627913765/first-half] shift: git add runs start
+2026-12-20T14:16:47.700Z [run 50627913765/first-half] shift: git add runs ok
+2026-12-20T14:16:47.701Z [run 50627913765/first-half] shift: git add state start
+2026-12-20T14:16:47.704Z [run 50627913765/first-half] shift: git add state ok
+2026-12-20T14:16:47.704Z [run 50627913765/first-half] shift: git commit start
+2026-12-20T14:16:47.709Z [run 50627913765/first-half] shift: git commit ok
+2026-12-20T14:16:47.709Z [run 50627913765/first-half] shift: git push state start
+2026-12-20T14:16:48.800Z [run 50627913765/first-half] shift: git push state ok
+2026-12-20T14:16:48.800Z [run 50627913765/first-half] shift: run 5 committed to the branch
+2026-12-20T14:36:49.752Z [run 50627913765/first-half] shift: due-run 2026-12-20T14:36:49.752Z
+2026-12-20T14:36:51.109Z [run 50627913765/first-half] run start for s0mth1n/night-crew
+2026-12-20T14:36:51.109Z [run 50627913765/first-half] queue drained: 1 issue(s) handled, the next wake picks more
+2026-12-20T14:36:51.127Z [run 50627913765/first-half] checkpoint pick: superstep 0 done [input] next [collect]
+2026-12-20T14:36:51.537Z [run 50627913765/first-half] collect: 10 open issues (sonarqube)
+2026-12-20T14:36:51.542Z [run 50627913765/first-half] checkpoint pick: superstep 1 done [input, collect] next [triage]
+2026-12-20T14:36:52.351Z [run 50627913765/first-half] checkpoint pick: superstep 2 done [input, collect, triage] next [queue]
+2026-12-20T14:36:52.560Z [run 50627913765/first-half] queue: AaKMZBZaS6vKHFKCUhNM githubactions:S8482, AaKMZBZaS6vKHFKCUhNG githubactions:S6505, refused 1 issue(s) by rule
+2026-12-20T14:36:52.563Z [run 50627913765/first-half] checkpoint pick: superstep 3 done [input, collect, triage, queue] next [picked]
+2026-12-20T14:36:52.564Z [run 50627913765/first-half] checkpoint pick: superstep 4 done [input, collect, triage, queue, picked] next []
+2026-12-20T14:36:52.565Z [run 50627913765/first-half] checkpoint pick: superstep 4 done [input, collect, triage, queue, picked] next []
+2026-12-20T14:36:52.566Z [run 50627913765/first-half] picked: {"count":2,"keys":["AaKMZBZaS6vKHFKCUhNM","AaKMZBZaS6vKHFKCUhNG"]}
+2026-12-20T14:36:52.569Z [run 50627913765/first-half] checkpoint issue-AaKMZBZaS6vKHFKCUhNM: superstep 0 done [input] next [fix]
+2026-12-20T14:36:52.588Z [run 50627913765/first-half] fix AaKMZBZaS6vKHFKCUhNM: attempt 1, worktree created at night/aakmzbzas6vkhfkcuhnm
+2026-12-20T14:36:52.588Z [run 50627913765/first-half] fix AaKMZBZaS6vKHFKCUhNM: attempt 1 started, tirion on githubactions:S8482 in .github/workflows/night-shift.yml
+2026-12-20T14:37:06.287Z [run 50627913765/first-half] fix AaKMZBZaS6vKHFKCUhNM: tirion ?/?
+2026-12-20T14:37:06.306Z [run 50627913765/first-half] fix AaKMZBZaS6vKHFKCUhNM: attempt 1 completed, committed on night/aakmzbzas6vkhfkcuhnm
+2026-12-20T14:37:06.342Z [run 50627913765/first-half] checkpoint issue-AaKMZBZaS6vKHFKCUhNM: superstep 1 done [input, fix] next [push]
+2026-12-20T14:37:07.653Z [run 50627913765/first-half] push AaKMZBZaS6vKHFKCUhNM: branch night/aakmzbzas6vkhfkcuhnm is on the remote
+2026-12-20T14:37:07.673Z [run 50627913765/first-half] checkpoint issue-AaKMZBZaS6vKHFKCUhNM: superstep 2 done [input, fix, push] next [verify]
+2026-12-20T14:37:07.700Z [run 50627913765/first-half] verify AaKMZBZaS6vKHFKCUhNM: shared the checkout's node_modules with the worktree
+2026-12-20T14:37:07.901Z [run 50627913765/first-half] verify AaKMZBZaS6vKHFKCUhNM: checks green, output in runs/checks-AaKMZBZaS6vKHFKCUhNM.log
+2026-12-20T14:37:07.905Z [run 50627913765/first-half] checkpoint issue-AaKMZBZaS6vKHFKCUhNM: superstep 3 done [input, fix, push, verify] next [pr]
+2026-12-20T14:37:08.616Z [run 50627913765/first-half] pr AaKMZBZaS6vKHFKCUhNM: failed, open pr 403: {"message":"You have exceeded a secondary rate limit and have been temporarily blocked from content creation. Please retry your request again later. For more on scraping GitHub and how it may affect your rights, please review our Terms of Service (https://docs.github.com/en/site-policy/
+2026-12-20T14:37:08.624Z [run 50627913765/first-half] checkpoint issue-AaKMZBZaS6vKHFKCUhNM: superstep 4 done [input, fix, push, verify] next []
+2026-12-20T14:37:08.626Z [run 50627913765/first-half] issue AaKMZBZaS6vKHFKCUhNM: failed
+2026-12-20T14:37:08.628Z [run 50627913765/first-half] checkpoint issue-AaKMZBZaS6vKHFKCUhNG: superstep 0 done [input] next [fix]
+2026-12-20T14:37:08.646Z [run 50627913765/first-half] fix AaKMZBZaS6vKHFKCUhNG: attempt 1, worktree created at night/aakmzbzas6vkhfkcuhng
+2026-12-20T14:37:08.646Z [run 50627913765/first-half] fix AaKMZBZaS6vKHFKCUhNG: attempt 1 started, tirion on githubactions:S6505 in .github/workflows/night-shift.yml
+2026-12-20T14:37:17.784Z [run 50627913765/first-half] fix AaKMZBZaS6vKHFKCUhNG: attempt 1 completed, committed on night/aakmzbzas6vkhfkcuhng
+2026-12-20T14:37:17.788Z [run 50627913765/first-half] checkpoint issue-AaKMZBZaS6vKHFKCUhNG: superstep 1 done [input, fix] next [push]
+2026-12-20T14:37:18.872Z [run 50627913765/first-half] push AaKMZBZaS6vKHFKCUhNG: branch night/aakmzbzas6vkhfkcuhng is on the remote
+2026-12-20T14:37:18.875Z [run 50627913765/first-half] checkpoint issue-AaKMZBZaS6vKHFKCUhNG: superstep 2 done [input, fix, push] next [verify]
+2026-12-20T14:37:18.877Z [run 50627913765/first-half] verify AaKMZBZaS6vKHFKCUhNG: shared the checkout's node_modules with the worktree
+2026-12-20T14:37:19.074Z [run 50627913765/first-half] verify AaKMZBZaS6vKHFKCUhNG: checks green, output in runs/checks-AaKMZBZaS6vKHFKCUhNG.log
+2026-12-20T14:37:19.078Z [run 50627913765/first-half] checkpoint issue-AaKMZBZaS6vKHFKCUhNG: superstep 3 done [input, fix, push, verify] next [pr]
+2026-12-20T14:37:19.825Z [run 50627913765/first-half] pr AaKMZBZaS6vKHFKCUhNG: gate OK for head ab248a3d (latest analysis on record a74cd6c8)
+2026-12-20T14:37:19.986Z [run 50627913765/first-half] pr AaKMZBZaS6vKHFKCUhNG: gate OK, ready for review https://github.com/s0mth1n/night-crew/pull/2
+2026-12-20T14:37:19.990Z [run 50627913765/first-half] checkpoint issue-AaKMZBZaS6vKHFKCUhNG: superstep 4 done [input, fix, push, verify, pr] next [done]
+2026-12-20T14:37:19.990Z [run 50627913765/first-half] checkpoint issue-AaKMZBZaS6vKHFKCUhNG: superstep 5 done [input, fix, push, verify, pr, done] next []
+2026-12-20T14:37:19.991Z [run 50627913765/first-half] checkpoint issue-AaKMZBZaS6vKHFKCUhNG: superstep 5 done [input, fix, push, verify, pr, done] next []
+2026-12-20T14:37:19.991Z [run 50627913765/first-half] issue AaKMZBZaS6vKHFKCUhNG: succeeded
+2026-12-20T14:37:19.993Z [run 50627913765/first-half] checkpoint report: superstep 0 done [input] next [report]
+2026-12-20T14:37:22.435Z [run 50627913765/first-half] checkpoint report: superstep 1 done [input, report] next [save]
+2026-12-20T14:37:22.439Z [run 50627913765/first-half] report: runs/report-2026-12-20.md
+2026-12-20T14:37:22.441Z [run 50627913765/first-half] checkpoint report: superstep 2 done [input, report, save] next [saved]
+2026-12-20T14:37:22.443Z [run 50627913765/first-half] checkpoint report: superstep 3 done [input, report, save, saved] next []
+2026-12-20T14:37:22.443Z [run 50627913765/first-half] checkpoint report: superstep 3 done [input, report, save, saved] next []
+2026-12-20T14:37:22.443Z [run 50627913765/first-half] run end: succeeded, 2 issue(s) held without a pull request
+2026-12-20T14:37:22.465Z [run 50627913765/first-half] shift: run 6 finished with exit 1
+2026-12-20T14:37:22.465Z [run 50627913765/first-half] shift: git add runs start
