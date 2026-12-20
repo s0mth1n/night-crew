@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import { homedir, tmpdir } from "node:os";
 import { tool } from "@future-agi/omega-core";
@@ -220,6 +220,13 @@ export function createTools() {
     inputSchema: { key: "string", branch: "string" },
     execute: async ({ key, branch }) => {
       const worktree = paths.work(key);
+      // A fresh worktree has no dependencies, so the checks would fail for a reason
+      // that has nothing to do with the change. Share the checkout's install.
+      const deps = join(process.cwd(), "node_modules");
+      if (existsSync(deps) && !existsSync(join(worktree, "node_modules"))) {
+        symlinkSync(deps, join(worktree, "node_modules"), "dir");
+        log(`verify ${key}: shared the checkout's node_modules with the worktree`);
+      }
       const checks = spawnSync("sh", ["-c", cfg.checkCommand], {
         cwd: worktree,
         encoding: "utf8",

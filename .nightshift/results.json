@@ -1,7 +1,1 @@
-{
-  "AaKMZBZaS6vKHFKCUhNI": {
-    "branch": "night/aakmzbzas6vkhfkcuhni",
-    "pr": null,
-    "reason": "gate CHECKS_FAILED"
-  }
-}
+{"sha":"2a09eba945f5231bc7a4759a90a0a7bb63f66b14","node_id":"B_kwDOWZMpeNoAKDJhMDllYmE5NDVmNTIzMWJjN2E0NzU5YTkwYTBhN2JiNjNmNjZiMTQ","size":130,"url":"https://api.github.com/repos/s0mth1n/night-crew/git/blobs/2a09eba945f5231bc7a4759a90a0a7bb63f66b14","content":"ewogICJBYUtNWkJaYVM2dktIRktDVWhOSSI6IHsKICAgICJicmFuY2giOiAi\nbmlnaHQvYWFrbXpiemFzNnZraGZrY3VobmkiLAogICAgInByIjogbnVsbCwK\nICAgICJyZWFzb24iOiAiZ2F0ZSBDSEVDS1NfRkFJTEVEIgogIH0KfQ==\n","encoding":"base64"}
