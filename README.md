@@ -78,7 +78,7 @@ tirion --prompt "<issue>" --mode build --access workspace \
 - The result file is read instead of guessing from the exit code: `outcome.status`, `exit_classification` (`success`, `incomplete`, `failure`, `permission_fail`, `budget_cap`, `connection_lost`, `cancelled`) and `incomplete.had_tool_successes`. A lost connection is safe to rerun; a budget cap is not retried.
 - A session belongs to a workspace and each issue has its own worktree, so the night keeps one session per issue, recorded in `.nightshift/tirion-sessions.json` and exported to `docs/tirion/<issue>/` when the shift ends.
 
-The log line for each fix names the rule, the file, the attempt number, the session and the classification; the full transcript of each call is in `runs/tirion-<issue>.log`. The pull requests the crew opened for real SonarQube issues on the night below are #19 and #20, both closed when the gate on the branch came back ERROR; #1 was a hand-made dry run from before the project was connected and its gate was never read.
+The log line for each fix names the rule, the file, the attempt number, the session and the classification; the full transcript of each call is in `runs/tirion-<issue>.log`. The pull requests the crew opened for real SonarQube issues are #24 (`githubactions:S8482`, merged after the gate passed on it), #19 and #20 (both closed when the gate on the branch came back ERROR), and #1, a hand-made dry run from before the project was connected whose gate was never read.
 
 ## SonarQube
 
@@ -94,24 +94,25 @@ Gate status on `main`: see the badge below. It applies to the commit it links to
 
 `.github/workflows/night-shift.yml` runs `scripts/shift.mjs` in two chained jobs of three hours each. The shift is a worker: it runs the crew every 20 minutes, writes `lastRunAt` to `.nightshift/schedule.json` before it sleeps, and stops when its window ends. A duplicate start or a restart reads the same file, so a night still gets one run per interval. The second job starts from the state the first one committed, which is the same resume path the crash test exercises.
 
-The night for this submission is Actions run [50557644685](https://github.com/s0mth1n/night-crew/actions/runs/50557644685) on commit `5ca5d8ea`, 20 December 2026: six hours and three minutes from the run starting at 00:08:56 to its last job ending at 06:12:02.
+The night for this submission is Actions run [50627913765](https://github.com/s0mth1n/night-crew/actions/runs/50627913765) on commit `2fce92a7`, 20 December 2026.
 
 | Job | Started (UTC) | Finished (UTC) | Elapsed | Conclusion |
 | --- | --- | --- | --- | --- |
-| first-half | 00:09:14 | 03:10:32 | 3h 01m 18s | failure: the commit-back step failed, the branch had moved |
-| second-half | 03:10:39 | 06:12:02 | 3h 01m 23s | failure: the commit-back step failed, the branch had moved |
+| first-half | 12:55:41 | 15:56:23 | 3h 00m 42s | success |
+| second-half | 15:56:30 | 18:57:12 | 3h 00m 42s | success |
 
-What the logs show:
+What the night's own log records:
 
-- **First cycle, 00:09:39Z to 00:10:52Z.** 22 open issues collected, 12 refused by rule, 2 queued. Tirion wrote a fix for each in its own worktree, the checks passed, and SonarQube's gate came back ERROR on both branches, so pull requests #19 and #20 were closed with that result. Nothing this run produced passed the gate.
-- **Second job, first cycle 03:11:05Z to 03:11:15Z.** 10 open issues collected, 1 queued, a fix written and then held when the checks came back red in the verifier's fresh worktree. Sharing the checkout's `node_modules` with the worktree (`a9857257`) did not make them pass in a later run, so that defect is still open.
-- **After its first cycle each job logged no further cycle**, though both jobs stayed up for their full three hours. That is a defect in this run, not a quiet night: the loop is meant to run the crew every 20 minutes.
+- **Nine cycles in the first half**, twenty minutes apart, each committed to `night-crew/state` as it finished. Every cycle collected the same 11 open Sonar issues, and the allowlist left one of them, `githubactions:S8482`, inside what the crew may touch. The first cycle fixed it: Tirion wrote the change in its own worktree (`night/aakmzbzas6vkhfkcuhni`), the checks ran green in that worktree with their output kept in `runs/checks-AaKMZBZaS6vKHFKCUhNI.log`, the gate on that branch answered OK, and pull request #24 went up ready for review. The later eight cycles found the issue already fixed and held it rather than opening a second pull request.
+- **The second half started from the state the first half pushed** and logged nine cycles of its own, twenty minutes apart, all of them exit 0; its last line is `shift end: 2026-12-20T18:57:08.388Z, 9 runs in this window`. By then the project's issue count was 0, so every one of those cycles collected nothing and reported an empty night. The crew held that empty backlog for the rest of the six hours instead of inventing work.
 
-The backlog held two issues the crew was allowed to touch, so the night is two fixes and two closed pull requests, not a queue drained. What the run does show is the shape: six hours of unattended job time, every action timestamped in `runs/`, and nothing merged without the gate.
+Run 27 is what its log says: one fix, eight cycles that held it, then an empty backlog. The rest of the gate work is separate from the night and should be read separately. The crew's own pull requests [#24](https://github.com/s0mth1n/night-crew/pull/24) (`githubactions:S8482`) and [#8](https://github.com/s0mth1n/night-crew/pull/8) (`githubactions:S8233`) are merged. The findings left after those were fixed directly rather than by the crew, in [#28](https://github.com/s0mth1n/night-crew/pull/28) (the installer pinned to a commit and checked with sha256, `npm ci --ignore-scripts`) and in `86da6a48` (the checks run with a fixed PATH). At the time of writing, `main` at `9100492` passes the event's gate and the project has 0 open Sonar issues.
+
+An earlier night is in `runs/` too: [run 50557644685](https://github.com/s0mth1n/night-crew/actions/runs/50557644685) ran the same six hours, but both of its jobs failed at their commit-back step and the two fixes it opened (#19 and #20) were closed when the gate came back ERROR. Its log stays here rather than being deleted.
 
 ### Where a night's log lives
 
-The workflow commits `runs/` to the `night-crew/state` branch, so a night that ran after that change has its log in the repository. A night that ran before it does not: its log exists only in its Actions job page. Pull request #8 (`githubactions:S8233`, still open, quality gate passed on it) is one of those. It came from [run 13](https://github.com/s0mth1n/night-crew/actions/runs/50481907996): that run's first-half job log names the worktree branch `night/aakmzbzas6vkhfkcuhno` the pull request was opened from, and the commit on it is dated 11:39:06Z, inside the job's 11:29:49Z to 14:30:22Z window, which ended `success`. That log is the Actions job page, not a file in `runs/`.
+The workflow commits `runs/` to the `night-crew/state` branch. The log for the night above is also in `runs/night-shift-50627913765.log` on `main`: a short header naming both jobs and the run, then both job logs unedited, so you can read the six hours without opening Actions. A night that ran before that change has its log only in its Actions job page: pull request #8 (`githubactions:S8233`, since merged) is one of those. It came from [run 13](https://github.com/s0mth1n/night-crew/actions/runs/50481907996): that run's first-half job log names the worktree branch `night/aakmzbzas6vkhfkcuhno` the pull request was opened from, and the commit on it is dated 11:39:06Z, inside the job's 11:29:49Z to 14:30:22Z window, which ended `success`. That log is the Actions job page, not a file in `runs/`.
 
 ## Morning report
 
