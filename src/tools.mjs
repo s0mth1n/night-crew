@@ -227,14 +227,24 @@ export function createTools() {
         symlinkSync(deps, join(worktree, "node_modules"), "dir");
         log(`verify ${key}: shared the checkout's node_modules with the worktree`);
       }
+      // The checks need the node that runs this file. On Actions that is the
+      // setup-node install, which is not on the system path, so npm would not be
+      // found and every check would fail for the wrong reason.
+      const checkEnv = { PATH: `${dirname(process.execPath)}:${FIXED_PATH}`, HOME: homedir() };
       const checks = spawnSync("sh", ["-c", cfg.checkCommand], {
         cwd: worktree,
         encoding: "utf8",
         timeout: 20 * 60 * 1000,
-        env: { PATH: FIXED_PATH, HOME: homedir() },
+        env: checkEnv,
       });
+      // Keep what the checks printed, so a red check names its own reason.
+      const checkLog = join(runsDir, `checks-${key}.log`);
+      writeFileSync(
+        checkLog,
+        `$ ${cfg.checkCommand}\nexit ${checks.status ?? "killed"}\n\n${checks.stdout ?? ""}${checks.stderr ?? ""}`,
+      );
       const checksOk = checks.status === 0;
-      log(`verify ${key}: checks ${checksOk ? "green" : "red"}`);
+      log(`verify ${key}: checks ${checksOk ? "green" : "red"}, output in runs/checks-${key}.log`);
       return { key, branch, checksOk, gate: checksOk ? "PENDING" : "CHECKS_FAILED" };
     },
   });
