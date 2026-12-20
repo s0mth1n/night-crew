@@ -18,13 +18,24 @@ jobs:
         with:
           node-version: "22.18"
       - name: Install
+        env:
+          # Pinned to a commit, and the bytes are checked before they run: the
+          # installer is a download, so it is verified like any other dependency.
+          TIRION_COMMIT: b946053fcb43271d49a7dc316d85addf8b53f1e5
+          TIRION_SHA256: 1ea60f9dd00cc6401eb2dc081fb68b575a24ca1bbd54aabc2fa09ffa2220700f
         run: |
-          npm install
-          curl -fsSL https://raw.githubusercontent.com/tirioncode/tirion/main/install.sh -o install.sh
-          # TODO: Add verification for the downloaded install script (SonarQube githubactions:S8482)
+          npm ci --ignore-scripts
+          curl -fsSL --proto '=https' --tlsv1.2 "https://raw.githubusercontent.com/tirioncode/tirion/${TIRION_COMMIT}/install.sh" -o install.sh
+          echo "${TIRION_SHA256}  install.sh" | sha256sum -c -
           sh install.sh -s -- --no-app --no-shell-update
           rm install.sh
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - name: Put node on the fixed path
+        run: |
+          # The crew runs the checks with a fixed PATH. Node from setup-node lives in
+          # the tool cache, so link it where that PATH looks, as root, not the runner.
+          sudo ln -sf "$(command -v node)" /usr/local/bin/node
+          sudo ln -sf "$(dirname "$(command -v npm)")/npm" /usr/local/bin/npm
       - name: Sign Tirion in
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -66,10 +77,20 @@ jobs:
         with:
           node-version: "22.18"
       - name: Install
+        env:
+          TIRION_COMMIT: b946053fcb43271d49a7dc316d85addf8b53f1e5
+          TIRION_SHA256: 1ea60f9dd00cc6401eb2dc081fb68b575a24ca1bbd54aabc2fa09ffa2220700f
         run: |
-          npm install
-          curl -fsSL https://raw.githubusercontent.com/tirioncode/tirion/main/install.sh | sh -s -- --no-app --no-shell-update
+          npm ci --ignore-scripts
+          curl -fsSL --proto '=https' --tlsv1.2 "https://raw.githubusercontent.com/tirioncode/tirion/${TIRION_COMMIT}/install.sh" -o install.sh
+          echo "${TIRION_SHA256}  install.sh" | sha256sum -c -
+          sh install.sh -s -- --no-app --no-shell-update
+          rm install.sh
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - name: Put node on the fixed path
+        run: |
+          sudo ln -sf "$(command -v node)" /usr/local/bin/node
+          sudo ln -sf "$(dirname "$(command -v npm)")/npm" /usr/local/bin/npm
       - name: Sign Tirion in
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
