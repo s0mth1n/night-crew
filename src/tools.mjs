@@ -227,10 +227,13 @@ export function createTools() {
         symlinkSync(deps, join(worktree, "node_modules"), "dir");
         log(`verify ${key}: shared the checkout's node_modules with the worktree`);
       }
-      // The checks need the node that runs this file. On Actions that is the
-      // setup-node install, which is not on the system path, so npm would not be
-      // found and every check would fail for the wrong reason.
-      const checkEnv = { PATH: `${dirname(process.execPath)}:${FIXED_PATH}`, HOME: homedir() };
+      // The checks need the node that runs this file, and on Actions that is the
+      // setup-node install, which is not on the system path. The job links node and
+      // npm into /usr/local/bin, so the checks run with a PATH of fixed, root-owned
+      // directories, written out in full rather than built from wherever this
+      // process happens to run: a PATH the agent could write to would let a fix
+      // rewrite its own check.
+      const checkEnv = { PATH: "/usr/local/bin:/usr/bin:/bin", HOME: homedir() };
       const checks = spawnSync("sh", ["-c", cfg.checkCommand], {
         cwd: worktree,
         encoding: "utf8",
