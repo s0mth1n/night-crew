@@ -11,29 +11,28 @@ import { ensureState, log } from "../src/log.mjs";
 const CHILD_ENV = { PATH: "/usr/bin:/bin", HOME: homedir() };
 const GIT_ENV = { ...CHILD_ENV, GIT_AUTHOR_NAME: "B Srinivas Reddy", GIT_AUTHOR_EMAIL: "sriniv4sreddy@users.noreply.github.com", GIT_COMMITTER_NAME: "B Srinivas Reddy", GIT_COMMITTER_EMAIL: "sriniv4sreddy@users.noreply.github.com" };
 
-// The crew's own child gets the variables it needs by name, not the whole
-// environment. A variable that is not set is left out, so the defaults in
-// src/config.mjs still apply.
-const CREW_ENV = Object.fromEntries(
-  Object.entries({
-    ...CHILD_ENV,
-    CREW_DATA: process.env.CREW_DATA,
-    MODEL: process.env.MODEL,
-    MODEL_BASE_URL: process.env.MODEL_BASE_URL,
-    MODEL_ID: process.env.MODEL_ID,
-    MODEL_API_KEY: process.env.MODEL_API_KEY,
-    SONAR_TOKEN: process.env.SONAR_TOKEN,
-    SONAR_PROJECT_KEY: process.env.SONAR_PROJECT_KEY,
-    SONAR_ORG: process.env.SONAR_ORG,
-    SONAR_HOST_URL: process.env.SONAR_HOST_URL,
-    GITHUB_REPOSITORY: process.env.GITHUB_REPOSITORY,
-    GITHUB_TOKEN: process.env.GITHUB_TOKEN,
-    CREW_PUSH_TOKEN: process.env.CREW_PUSH_TOKEN,
-    GITHUB_RUN_ID: process.env.GITHUB_RUN_ID,
-    GITHUB_JOB: process.env.GITHUB_JOB,
-    TIRION_BIN: process.env.TIRION_BIN,
-  }).filter(([, value]) => value !== undefined),
-);
+// Every git call in the commit-back is bounded and non-interactive: a push that
+// waits for a credential, or a rebase that stops on a conflict, used to leave the
+// shift silent for hours, which read as a quiet night.
+const GIT_ENV_SAFE = { ...GIT_ENV, GIT_TERMINAL_PROMPT: "0", GIT_ASKPASS: "/bin/true", GCM_INTERACTIVE: "never" };
+const gitStep = (label, args) => {
+  log(`shift: git ${label} start`);
+  try {
+    execFileSync("/usr/bin/git", args, {
+      stdio: "pipe",
+      env: GIT_ENV_SAFE,
+      encoding: "utf8",
+      timeout: 120_000,
+      killSignal: "SIGKILL",
+    });
+    log(`shift: git ${label} ok`);
+    return { ok: true };
+  } catch (err) {
+    const detail = String(err?.stderr ?? err?.message ?? err).replace(/\s+/g, " ").trim().slice(0, 300);
+    log(`shift: git ${label} failed: ${detail || "no output"}`);
+    return { ok: false, detail };
+  }
+};
 
 const argHours = Number(process.argv[process.argv.indexOf("--hours") + 1] ?? 3);
 const intervalMinutes = Number(process.env.SHIFT_INTERVAL_MINUTES ?? 20);
@@ -72,7 +71,7 @@ while (now() < new Date(schedule.windowEnd).getTime()) {
   if (due) {
     const ranAt = new Date().toISOString();
     log(`shift: due-run ${ranAt}`);
-    const result = spawnSync(process.execPath, ["scripts/night.mjs"], { stdio: "inherit", env: CREW_ENV });
+    const result = spawnSync(process.execPath, ["scripts/night.mjs"], { stdio: "inherit", env: { ...CHILD_ENV, CREW_DATA: process.env.CREW_DATA ?? "", MODEL: process.env.MODEL ?? "", SONAR_PROJECT_KEY: process.env.SONAR_PROJECT_KEY ?? "", GITHUB_REPOSITORY: process.env.GITHUB_REPOSITORY ?? "", GITHUB_TOKEN: process.env.GITHUB_TOKEN ?? "", CREW_PUSH_TOKEN: process.env.CREW_PUSH_TOKEN ?? "", GITHUB_RUN_ID: process.env.GITHUB_RUN_ID ?? "", GITHUB_JOB: process.env.GITHUB_JOB ?? "", TIRION_BIN: process.env.TIRION_BIN ?? "tirion" } });
     schedule.lastRunAt = ranAt;
     writeSchedule(schedule);
     runs += 1;
@@ -80,11 +79,15 @@ while (now() < new Date(schedule.windowEnd).getTime()) {
     // Keep the night visible while it happens: the log and the state go up after
     // every cycle, so a judge can watch the run instead of waiting for the end.
     try {
-      execFileSync("git", ["add", "-A", "runs"], { stdio: "pipe", env: GIT_ENV });
-      execFileSync("git", ["add", "-f", ".nightshift/schedule.json", ".nightshift/results.json"], { stdio: "pipe", env: GIT_ENV });
-      execFileSync("git", ["commit", "-m", `Night shift: run ${runs} at ${ranAt}`], { stdio: "pipe", env: GIT_ENV });
-      execFileSync("git", ["pull", "--rebase", "--autostash"], { stdio: "pipe", env: GIT_ENV });
-      execFileSync("git", ["push"], { stdio: "pipe", env: GIT_ENV });
+      gitStep("add runs", ["add", "-A", "runs"]);
+      gitStep("add state", ["add", "-f", ".nightshift/schedule.json", ".nightshift/results.json"]);
+      gitStep("commit", ["commit", "-m", `Night shift: run ${runs} at ${ranAt}`]);
+      const pull = gitStep("pull", ["pull", "--rebase", "--autostash"]);
+      if (pull.ok) {
+        gitStep("push", ["push"]);
+      } else {
+        gitStep("rebase abort", ["rebase", "--abort"]);
+      }
       log(`shift: run ${runs} committed to the branch`);
     } catch (err) {
       log(`shift: could not commit run ${runs}: ${String(err?.message ?? err).slice(0, 160)}`);
