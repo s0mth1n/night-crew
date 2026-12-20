@@ -1,0 +1,13 @@
+2026-12-20T06:16:25.348Z [run 50590143282/first-half] shift start: 2026-12-20T06:16:25.348Z, window ends 2026-12-20T09:14:38.066Z, run every 20 min
+2026-12-20T06:16:25.348Z [run 50590143282/first-half] shift: due-run 2026-12-20T06:16:25.348Z
+2026-12-20T06:16:26.399Z [run 50590143282/first-half] run start for s0mth1n/night-crew
+2026-12-20T06:16:26.412Z [run 50590143282/first-half] checkpoint pick: superstep 0 done [input] next [collect]
+2026-12-20T06:16:26.430Z [run 50590143282/first-half] checkpoint pick: superstep 1 done [input] next []
+2026-12-20T06:16:26.432Z [run 50590143282/first-half] picked: {"error":"Invalid URL"}
+2026-12-20T06:16:26.434Z [run 50590143282/first-half] checkpoint report: superstep 0 done [input] next [report]
+2026-12-20T06:16:26.480Z [run 50590143282/first-half] checkpoint report: superstep 1 done [input] next []
+2026-12-20T06:16:26.481Z [run 50590143282/first-half] run end: failed, every issue that was worked has a pull request
+2026-12-20T06:16:26.516Z [run 50590143282/first-half] shift: run 1 finished with exit 0
+2026-12-20T06:16:26.523Z [run 50590143282/first-half] shift: could not commit run 1: Command failed: git add -f .nightshift/schedule.json .nightshift/results.json
+fatal: pathspec '.nightshift/results.json' did not match any files
+
