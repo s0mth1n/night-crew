@@ -1,7 +1,7 @@
 # Feedback for Sonar and Future AGI
 
 ## Tirion
-- Installed cleanly on Linux from install.sh, signature checked, no root. Headless `tirion --prompt --mode build --access workspace` is exactly the interface an orchestrator needs.
+- Installed cleanly on Linux from install.sh, no root. In CI we pin it to a commit and check the sha256 before it runs, which is the one thing a downloaded installer needs. Headless `tirion --prompt --mode build --access workspace` is exactly the interface an orchestrator needs.
 - It read the issue, the file and the rule and produced the smallest correct change every time we used it, in seconds, on gemini-3.5-flash-lite.
 - Session ids and per-session logs made it possible to show a judge which change came from which session.
 - Rough edge: `--prompt` has no machine-readable result file in our build, so we read the exit code and the git diff. A JSON result with the changed files and a session id would remove the guesswork.
