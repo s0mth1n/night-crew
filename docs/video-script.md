@@ -1,19 +1,43 @@
 # Three-minute demo script
 
-0:00-0:20 Hook. Screen: the SonarQube project page, its open issues, gate green on main.
-"Every night a SonarQube project collects issues nobody gets to. This is a crew of Omega agents that works that queue while you sleep, and refuses to open anything the quality gate does not pass."
+Shot list built from the night that actually ran, run 27 (Actions run 50627913765), and from the
+commands in the repository. Nothing here is staged: every timestamp below is a line in
+`runs/night-shift-50627913765-first-half.log` on `night-crew/state`.
 
-0:20-0:50 Tirion builds. Screen: terminal, empty folder, `tirion --prompt "... build the night crew"`. Cut to the files appearing.
-"Built with Tirion, Sonar's coding agent. It wrote the crew: the workflow, the tools, the tests. Every change it proposes from now on is written by Tirion too."
+0:00-0:20 Hook. Screen: the SonarQube project page for s0mth1n_night-crew, its open issues, and the
+green gate badge on main.
+"Every night a SonarQube project collects issues nobody gets to. This is a crew of Omega agents that
+works that queue while you sleep, and refuses to open anything the quality gate does not pass."
 
-0:50-1:30 The crew works. Screen: the first cycle of Actions run 50557644685, in the repository log: collect 22 issues, 12 refused by rule, 2 queued, "attempt 1 started, tirion on githubactions:S8482", commit, push, "checks green".
-"Omega runs the crew. Triage reads the issues and keeps only the rules on the allowlist: the first cycle of this night saw 22 open issues, refused 12 by name and left 2. The fixer hands each one to Tirion in its own worktree, and the verifier runs the checks."
+0:20-0:50 Tirion builds. Screen: a terminal, `tirion --prompt` on the crew's own repository, then the
+diff it wrote and the commit.
+"Built with Tirion, Sonar's coding agent. Every pull request the crew opens is Tirion's work: the crew
+hands it one issue, Tirion writes the diff in its own worktree. The parts of this repository Tirion
+did not write are listed in the README."
 
-1:30-2:10 Pull the plug. Screen: start the shift, `kill -9`, show the log stop mid-step, start again, show "attempt 2, worktree reset to the committed state", then "resumed and completed: one commit, one change".
-"Kill it in the middle of a fix. Start it again. It resumes from the last saved step, resets the half-written worktree, and finishes the job once. The steps that cannot be repeated, like pushing and opening the pull request, are refused rather than replayed."
+0:50-1:30 The crew works. Screen: the first cycle of run 27 in the repository log, scrolled slowly so
+the timestamps read.
+"Omega runs the crew. Triage reads the issues and keeps only the rules on the allowlist: this cycle
+collected 11 open issues and picked 1. The fixer hands it to Tirion - 'tirion completed/success' at
+12:56:14 - commits it on its own branch, and the verifier runs the checks in that worktree: 'checks
+green, output in runs/checks-AaKMZBZaS6vKHFKCUhNI.log'. That log is in the repository, with the test
+output in it."
 
-2:10-2:40 The gate decides. Screen: pull requests #19 and #20, each opened as a draft, each closed seconds later with "gate ERROR" in the log; then the SonarQube page for the project.
-"Nothing merges until SonarQube passes it. Both of tonight's fixes came back ERROR on the gate, so both pull requests were closed with that result. Nothing reached main. A night that fixed nothing is a result, not something to hide."
+1:30-2:10 Pull the plug. Screen: `npm run demo:crash`, then the same command again, with the log
+between them.
+"Kill it in the middle of a fix. Start it again. It picks up from its last saved step instead of
+starting over, and the steps that must not happen twice - pushing, opening the pull request - are not
+replayed."
 
-2:40-3:00 The morning. Screen: runs/report-2026-12-20.md, then the six-hour run page with the two job timestamps.
-"In the morning you get a report: what it fixed, what it refused to touch and why, and what needs you."
+2:10-2:40 The gate decides. Screen: pull request #24, opened as a draft, SonarQube's bot commenting
+"Quality Gate passed" on it, then the crew marking it ready for review. Cut to #19 and #20, closed
+with "gate ERROR" on the night before.
+"Nothing is marked ready until SonarQube passes it on that branch. This cycle: 'gate OK for head
+009c5e0c', then the pull request goes up. On the night before, both fixes came back ERROR and both
+pull requests were closed with that result. A night that fixed nothing is a result, not something to
+hide."
+
+2:40-3:00 The morning. Screen: `runs/report-2026-12-20.md`, then the run page showing the two job
+windows and the state branch holding the night's log.
+"In the morning you get a report: what it fixed, what it refused to touch and why, and what needs you.
+The log of the night is in the repository, on the state branch, committed as the night ran."
