@@ -1,12 +1,15 @@
 // The night shift: a worker that drains the crew's work until the window ends.
 // The schedule file is the shift's memory, so a second host, a duplicate start
 // or a restart after a crash still gives one run per interval, not two.
-import { spawnSync } from "node:child_process";
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import { homedir, tmpdir } from "node:os";
 import { ensureState, log } from "../src/log.mjs";
+
+// Children get a fixed PATH and HOME, never the whole environment.
+const CHILD_ENV = { PATH: "/usr/bin:/bin", HOME: homedir() };
+const GIT_ENV = { ...CHILD_ENV, GIT_AUTHOR_NAME: "B Srinivas Reddy", GIT_AUTHOR_EMAIL: "sriniv4sreddy@users.noreply.github.com", GIT_COMMITTER_NAME: "B Srinivas Reddy", GIT_COMMITTER_EMAIL: "sriniv4sreddy@users.noreply.github.com" };
 
 const argHours = Number(process.argv[process.argv.indexOf("--hours") + 1] ?? 3);
 const intervalMinutes = Number(process.env.SHIFT_INTERVAL_MINUTES ?? 20);
@@ -45,7 +48,7 @@ while (now() < new Date(schedule.windowEnd).getTime()) {
   if (due) {
     const ranAt = new Date().toISOString();
     log(`shift: due-run ${ranAt}`);
-    const result = spawnSync(process.execPath, ["scripts/night.mjs"], { stdio: "inherit", env: process.env });
+    const result = spawnSync(process.execPath, ["scripts/night.mjs"], { stdio: "inherit", env: { ...CHILD_ENV, CREW_DATA: process.env.CREW_DATA ?? "", MODEL: process.env.MODEL ?? "", SONAR_PROJECT_KEY: process.env.SONAR_PROJECT_KEY ?? "", GITHUB_REPOSITORY: process.env.GITHUB_REPOSITORY ?? "", GITHUB_TOKEN: process.env.GITHUB_TOKEN ?? "", CREW_PUSH_TOKEN: process.env.CREW_PUSH_TOKEN ?? "", GITHUB_RUN_ID: process.env.GITHUB_RUN_ID ?? "", GITHUB_JOB: process.env.GITHUB_JOB ?? "", TIRION_BIN: process.env.TIRION_BIN ?? "tirion" } });
     schedule.lastRunAt = ranAt;
     writeSchedule(schedule);
     runs += 1;
@@ -53,12 +56,11 @@ while (now() < new Date(schedule.windowEnd).getTime()) {
     // Keep the night visible while it happens: the log and the state go up after
     // every cycle, so a judge can watch the run instead of waiting for the end.
     try {
-      execFileSync("git", ["add", "-A", "runs"], { stdio: "pipe" });
-      execFileSync("git", ["add", "-f", ".nightshift/schedule.json", ".nightshift/results.json"], { stdio: "pipe" });
-      execFileSync("git", ["-c", "user.name=B Srinivas Reddy", "-c", "user.email=sriniv4sreddy@users.noreply.github.com",
-        "commit", "-m", `Night shift: run ${runs} at ${ranAt}`], { stdio: "pipe" });
-      execFileSync("git", ["pull", "--rebase", "--autostash"], { stdio: "pipe" });
-      execFileSync("git", ["push"], { stdio: "pipe" });
+      execFileSync("git", ["add", "-A", "runs"], { stdio: "pipe", env: GIT_ENV });
+      execFileSync("git", ["add", "-f", ".nightshift/schedule.json", ".nightshift/results.json"], { stdio: "pipe", env: GIT_ENV });
+      execFileSync("git", ["commit", "-m", `Night shift: run ${runs} at ${ranAt}`], { stdio: "pipe", env: GIT_ENV });
+      execFileSync("git", ["pull", "--rebase", "--autostash"], { stdio: "pipe", env: GIT_ENV });
+      execFileSync("git", ["push"], { stdio: "pipe", env: GIT_ENV });
       log(`shift: run ${runs} committed to the branch`);
     } catch (err) {
       log(`shift: could not commit run ${runs}: ${String(err?.message ?? err).slice(0, 160)}`);

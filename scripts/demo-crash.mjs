@@ -1,6 +1,7 @@
 // Kills the crew in the middle of a fix, starts it again, and prints what was
 // repeated and what was not. Runs on a throwaway copy of this project.
 import { spawn, spawnSync } from "node:child_process";
+import { homedir } from "node:os";
 import http from "node:http";
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -13,8 +14,11 @@ for (const entry of ["src", "scripts", "fixtures", "package.json", "LICENSE", "R
 }
 symlinkSync(join(root, "node_modules"), join(dir, "node_modules"));
 
+// Fixed PATH and HOME for every child, never the parent's environment.
+const CHILD_ENV = { PATH: "/usr/bin:/bin", HOME: homedir() };
+
 const sh = (cmd, args, opts = {}) =>
-  new Promise((resolve) => spawn(cmd, args, { cwd: dir, stdio: "ignore", ...opts }).once("exit", (code, signal) => resolve({ code, signal })));
+  new Promise((resolve) => spawn(cmd, args, { cwd: dir, stdio: "ignore", env: CHILD_ENV, ...opts }).once("exit", (code, signal) => resolve({ code, signal })));
 
 await sh("git", ["init", "-q"]);
 await sh("git", ["add", "-A"]);
@@ -49,7 +53,7 @@ const logFile = join(dir, ".crew", "runs", "night-shift.log");
 const logText = () => (existsSync(logFile) ? readFileSync(logFile, "utf8") : "");
 const count = (needle) => logText().split("\n").filter((l) => l.includes(needle)).length;
 
-const child = spawn(process.execPath, ["scripts/night.mjs"], { cwd: dir, env: { ...process.env, ...env, CRASH_IN_FIX: "1" }, stdio: "ignore" });
+const child = spawn(process.execPath, ["scripts/night.mjs"], { cwd: dir, env: { ...CHILD_ENV, ...env, CRASH_IN_FIX: "1" }, stdio: "ignore" });
 const exited = new Promise((r) => child.once("exit", (code, signal) => r({ code, signal })));
 const started = Date.now();
 while (!logText().includes("fix S1: attempt 1 started")) {
@@ -61,7 +65,7 @@ child.kill("SIGKILL");
 const crash = await exited;
 
 const beforeResume = logText();
-const resumed = spawnSync(process.execPath, ["scripts/night.mjs"], { cwd: dir, env: { ...process.env, ...env }, encoding: "utf8" });
+const resumed = spawnSync(process.execPath, ["scripts/night.mjs"], { cwd: dir, env: { ...CHILD_ENV, ...env }, encoding: "utf8" });
 const afterResume = logText();
 
 const checkpoints = readdirSync(join(dir, ".crew", ".nightshift")).filter((f) => f.startsWith("checkpoint-") && f.endsWith(".json"));
@@ -70,8 +74,8 @@ const reportDir = join(dir, ".crew", "runs");
 const report = readdirSync(reportDir).find((f) => f.startsWith("report-"));
 // Assert on what is in the repository, not on a log line: one commit on the
 // issue branch, and the change written exactly once.
-const commits = spawnSync("git", ["log", "--oneline", "night/s1", "^master"], { cwd: dir, encoding: "utf8" }).stdout.trim().split("\n").filter(Boolean);
-const changed = spawnSync("git", ["show", "night/s1:src/log.mjs"], { cwd: dir, encoding: "utf8" }).stdout ?? "";
+const commits = spawnSync("git", ["log", "--oneline", "night/s1", "^master"], { cwd: dir, encoding: "utf8", env: CHILD_ENV }).stdout.trim().split("\n").filter(Boolean);
+const changed = spawnSync("git", ["show", "night/s1:src/log.mjs"], { cwd: dir, encoding: "utf8", env: CHILD_ENV }).stdout ?? "";
 const markers = changed.split("// fix typescript:S1854").length - 1;
 const firstFixAttempts = beforeResume.split("\n").filter((l) => l.includes("attempt") && l.includes("started")).length;
 const secondFixAttempts = afterResume.split("\n").filter((l) => l.includes("attempt") && l.includes("started")).length;

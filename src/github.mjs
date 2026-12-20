@@ -1,7 +1,11 @@
 import { execFileSync } from "node:child_process";
+import { homedir } from "node:os";
 import { cfg } from "./config.mjs";
 
 const api = "https://api.github.com";
+
+// Every child process gets a fixed PATH and HOME, never the parent's environment.
+const CHILD_ENV = { PATH: "/usr/bin:/bin", HOME: homedir() };
 
 // The Actions token is not permitted to create pull requests in this repository,
 // so the same token that carries the push carries the pull request.
@@ -13,7 +17,7 @@ const headers = () => ({
 });
 
 export function git(args, cwd) {
-  return execFileSync("git", args, { cwd, encoding: "utf8" }).trim();
+  return execFileSync("git", args, { cwd, encoding: "utf8", env: CHILD_ENV }).trim();
 }
 
 // The token goes in through the environment, not the remote URL or the command
@@ -23,14 +27,14 @@ export function pushBranch(branch, cwd) {
   // On Actions the checkout already holds the token in the remote's config, and
   // adding a second Authorization header makes GitHub reject the push.
   if (process.env.GITHUB_ACTIONS === "true" && cfg.pushToken === process.env.GITHUB_TOKEN) {
-    execFileSync("git", ["push", "--force", "-u", "origin", branch], { cwd, stdio: "pipe" });
+    execFileSync("git", ["push", "--force", "-u", "origin", branch], { cwd, stdio: "pipe", env: CHILD_ENV });
     return true;
   }
   const basic = Buffer.from(`x-access-token:${cfg.pushToken}`).toString("base64");
   // Replace the checkout's own Authorization header rather than adding a second
   // one: GitHub rejects a request that carries two.
-  execFileSync("git", ["config", "--replace-all", "http.https://github.com/.extraheader", `AUTHORIZATION: basic ${basic}`], { cwd, stdio: "pipe" });
-  execFileSync("git", ["push", "--force", "-u", "origin", branch], { cwd, stdio: "pipe" });
+  execFileSync("git", ["config", "--replace-all", "http.https://github.com/.extraheader", `AUTHORIZATION: basic ${basic}`], { cwd, stdio: "pipe", env: CHILD_ENV });
+  execFileSync("git", ["push", "--force", "-u", "origin", branch], { cwd, stdio: "pipe", env: CHILD_ENV });
   return true;
 }
 
