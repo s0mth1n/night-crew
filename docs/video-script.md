@@ -1,8 +1,12 @@
-# Three-minute demo script
+# Demo video: the shot list
 
-Shot list built from the night that actually ran, run 27 (Actions run 50627913765), and from the
-commands in the repository. Nothing here is staged: every timestamp below is a line in
-`runs/night-shift-50627913765-first-half.log` on `night-crew/state`.
+This is the shot list the demo was cut from, not the video itself. The delivered video is one minute
+and nineteen seconds (78.92 s), H.264 1280x720 with narration, and it follows this order in a shorter
+cut: the title, the night's own log, Tirion's recorded session, the gate, the pull-the-plug test, and
+the closing card. It is submitted as a link with the entry, not stored in this repository.
+
+Every timestamp below is a line in `runs/night-shift-50627913765-first-half.log`, and nothing here is
+staged.
 
 0:00-0:20 Hook. Screen: the SonarQube project page for s0mth1n_night-crew, its open issues, and the
 green gate badge on main.
@@ -37,7 +41,7 @@ with "gate ERROR" on the night before.
 pull requests were closed with that result. A night that fixed nothing is a result, not something to
 hide."
 
-2:40-3:00 The morning. Screen: `runs/report-2026-12-20.md`, then the run page showing the two job
+2:40-3:00 The morning. Screen: `runs/report-2026-12-20-run-50627913765.md`, then the run page showing the two job
 windows and the state branch holding the night's log.
 "In the morning you get a report: what it fixed, what it refused to touch and why, and what needs you.
 The log of the night is in the repository, on the state branch, committed as the night ran."
