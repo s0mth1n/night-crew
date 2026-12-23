@@ -11,6 +11,8 @@ Built for the WeMakeDevs Night Shift hackathon. The agents run on [Omega](https:
 - **verifier** runs the project's checks in that worktree.
 - **reporter** writes the morning report from what actually happened, including what was held back.
 
+triage and reporter are the model-driven agent steps; fixer and verifier are tool steps in the same Omega workflow.
+
 ## What it will and will not touch
 
 The crew fixes a named set of rules and nothing else. This is deliberate: a wrong fix costs more than an unfixed issue, so the safe answer is usually "not tonight".
@@ -21,6 +23,8 @@ The crew fixes a named set of rules and nothing else. This is deliberate: a wron
 | `javascript:S1481` | remove an unused local variable |
 | `javascript:S1854` | remove a useless assignment |
 | `javascript:S3626` | remove a redundant jump |
+| `javascript:S4036` | run a command with a PATH of fixed, unwriteable directories |
+| `javascript:S6582` | use optional chaining instead of a chain of checks |
 | `githubactions:S6505` | stop lifecycle scripts running during install |
 | `githubactions:S6506` | require https on a download |
 | `githubactions:S8233` | move write permissions from the workflow to the job |
@@ -75,7 +79,7 @@ tirion --prompt "<issue>" --mode build --access workspace \
 - `fail-on-ask` means a request that needs a person ends the call instead of hanging; the crew records that issue as held and does not retry it.
 - The route is fixed, so automatic model routing is off and the cost of a night is predictable.
 - `TIRION_SESSION_COST_CAP_USD` is set to 2 dollars per session as a backstop.
-- The result file is read instead of guessing from the exit code: `outcome.status`, `exit_classification` (`success`, `incomplete`, `failure`, `permission_fail`, `budget_cap`, `connection_lost`, `cancelled`) and `incomplete.had_tool_successes`. A lost connection is safe to rerun; a budget cap is not retried.
+- The result file is read alongside the exit code: `outcome.status`, `exit_classification` (`success`, `incomplete`, `failure`, `permission_fail`, `budget_cap`, `connection_lost`, `cancelled`) and `incomplete.had_tool_successes` are written into the night's log for every fix. Nothing is retried on its own: an issue that fails is held and named in the report, so a lost connection can be rerun by hand and a budget cap is not retried.
 - A session belongs to a workspace and each issue has its own worktree, so the night keeps one session per issue, recorded in `.nightshift/tirion-sessions.json` and exported to `docs/tirion/<issue>/` when the shift ends.
 
 The log line for each fix names the rule, the file, the attempt number, the session and the classification; the full transcript of each call is in `runs/tirion-<issue>.log`. The pull requests the crew opened for real SonarQube issues are #24 (`githubactions:S8482`, merged after the gate passed on it), #19 and #20 (both closed when the gate on the branch came back ERROR), and #1, a hand-made dry run from before the project was connected whose gate was never read.
@@ -106,7 +110,7 @@ What the night's own log records:
 - **Nine cycles in the first half**, twenty minutes apart, each committed to `night-crew/state` as it finished. Every cycle collected the same 11 open Sonar issues, and the allowlist left one of them, `githubactions:S8482`, inside what the crew may touch. The first cycle fixed it: Tirion wrote the change in its own worktree (`night/aakmzbzas6vkhfkcuhni`), the checks ran green in that worktree with their output kept in `runs/checks-AaKMZBZaS6vKHFKCUhNI.log`, the gate on that branch answered OK, and pull request #24 went up ready for review. The later eight cycles found the issue already fixed and held it rather than opening a second pull request.
 - **The second half started from the state the first half pushed** and logged nine cycles of its own, twenty minutes apart, all of them exit 0; its last line is `shift end: 2026-12-20T18:57:08.388Z, 9 runs in this window`. By then the project's issue count was 0, so every one of those cycles collected nothing and reported an empty night. The crew held that empty backlog for the rest of the six hours instead of inventing work.
 
-Run 27 is what its log says: one fix, eight cycles that held it, then an empty backlog. The rest of the gate work is separate from the night and should be read separately. The crew's own pull requests [#24](https://github.com/s0mth1n/night-crew/pull/24) (`githubactions:S8482`) and [#8](https://github.com/s0mth1n/night-crew/pull/8) (`githubactions:S8233`) are merged. The findings left after those were fixed directly rather than by the crew, in [#28](https://github.com/s0mth1n/night-crew/pull/28) (the installer pinned to a commit and checked with sha256, `npm ci --ignore-scripts`) and in `86da6a48` (the checks run with a fixed PATH). At the time of writing, `main` at `c95688b` passes the event's gate and the project has 0 open Sonar issues.
+Run 27 is what its log says: one fix, eight cycles that held it, then an empty backlog. The rest of the gate work is separate from the night and should be read separately. The crew's own pull requests [#24](https://github.com/s0mth1n/night-crew/pull/24) (`githubactions:S8482`) and [#8](https://github.com/s0mth1n/night-crew/pull/8) (`githubactions:S8233`) are merged. The findings left after those were fixed directly rather than by the crew, in [#28](https://github.com/s0mth1n/night-crew/pull/28) (the installer pinned to a commit and checked with sha256, `npm ci --ignore-scripts`) and in `86da6a48` (the checks run with a fixed PATH). At the time of writing, `main` at `856e1c98` passes the event's gate and the project has 0 open Sonar issues.
 
 An earlier night is in `runs/` too: [run 50557644685](https://github.com/s0mth1n/night-crew/actions/runs/50557644685) ran the same six hours, but both of its jobs failed at their commit-back step and the two fixes it opened (#19 and #20) were closed when the gate came back ERROR. Its log stays here rather than being deleted.
 
