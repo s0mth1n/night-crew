@@ -50,3 +50,32 @@
 2027-01-02T00:15:53.854Z [run 53219302333/first-half] run end: succeeded, every issue that was worked has a pull request
 2027-01-02T00:15:53.883Z [run 53219302333/first-half] shift: run 2 finished with exit 0
 2027-01-02T00:15:53.883Z [run 53219302333/first-half] shift: git add runs start
+2027-01-02T00:15:53.887Z [run 53219302333/first-half] shift: git add runs ok
+2027-01-02T00:15:53.887Z [run 53219302333/first-half] shift: git add state start
+2027-01-02T00:15:53.890Z [run 53219302333/first-half] shift: git add state ok
+2027-01-02T00:15:53.890Z [run 53219302333/first-half] shift: git commit start
+2027-01-02T00:15:53.894Z [run 53219302333/first-half] shift: git commit ok
+2027-01-02T00:15:53.894Z [run 53219302333/first-half] shift: git push state start
+2027-01-02T00:15:55.120Z [run 53219302333/first-half] shift: git push state ok
+2027-01-02T00:15:55.120Z [run 53219302333/first-half] shift: run 2 committed to the branch
+2027-01-02T00:35:55.944Z [run 53219302333/first-half] shift: due-run 2027-01-02T00:35:55.944Z
+2027-01-02T00:35:57.283Z [run 53219302333/first-half] run start for s0mth1n/night-crew
+2027-01-02T00:35:57.283Z [run 53219302333/first-half] queue drained: 0 issue(s) handled, the next wake picks more
+2027-01-02T00:35:57.301Z [run 53219302333/first-half] checkpoint pick: superstep 0 done [input] next [collect]
+2027-01-02T00:35:57.860Z [run 53219302333/first-half] collect: 0 open issues (sonarqube)
+2027-01-02T00:35:57.865Z [run 53219302333/first-half] checkpoint pick: superstep 1 done [input, collect] next [triage]
+2027-01-02T00:36:00.419Z [run 53219302333/first-half] checkpoint pick: superstep 2 done [input, collect, triage] next [queue]
+2027-01-02T00:36:00.600Z [run 53219302333/first-half] queue: empty, refused 0 issue(s) by rule
+2027-01-02T00:36:00.602Z [run 53219302333/first-half] checkpoint pick: superstep 3 done [input, collect, triage, queue] next [picked]
+2027-01-02T00:36:00.603Z [run 53219302333/first-half] checkpoint pick: superstep 4 done [input, collect, triage, queue, picked] next []
+2027-01-02T00:36:00.604Z [run 53219302333/first-half] checkpoint pick: superstep 4 done [input, collect, triage, queue, picked] next []
+2027-01-02T00:36:00.606Z [run 53219302333/first-half] picked: {"count":0,"keys":[]}
+2027-01-02T00:36:00.609Z [run 53219302333/first-half] checkpoint report: superstep 0 done [input] next [report]
+2027-01-02T00:36:03.828Z [run 53219302333/first-half] checkpoint report: superstep 1 done [input, report] next [save]
+2027-01-02T00:36:03.832Z [run 53219302333/first-half] report: runs/report-2027-01-02.md
+2027-01-02T00:36:03.834Z [run 53219302333/first-half] checkpoint report: superstep 2 done [input, report, save] next [saved]
+2027-01-02T00:36:03.836Z [run 53219302333/first-half] checkpoint report: superstep 3 done [input, report, save, saved] next []
+2027-01-02T00:36:03.836Z [run 53219302333/first-half] checkpoint report: superstep 3 done [input, report, save, saved] next []
+2027-01-02T00:36:03.836Z [run 53219302333/first-half] run end: succeeded, every issue that was worked has a pull request
+2027-01-02T00:36:03.865Z [run 53219302333/first-half] shift: run 3 finished with exit 0
+2027-01-02T00:36:03.865Z [run 53219302333/first-half] shift: git add runs start
